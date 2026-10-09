@@ -1,0 +1,129 @@
+import { describe, expect, it } from "vitest";
+import {
+	EnvelopeSchema,
+	OfflineBufferedOperationSchema,
+	PushPayloadSchema,
+} from "../src/domain/envelope.js";
+
+describe("PushPayload", () => {
+	it("accepts all four events", () => {
+		const payloads = [
+			{ event: "data_version_changed", domain: "coins", version: 3 },
+			{
+				event: "active_window_changed",
+				appName: "steam",
+				windowTitle: "Game",
+				tag: "games",
+			},
+			{ event: "limit_warning", tag: "games", remainingMinutes: 5 },
+			{ event: "limit_enforced", tag: "games", action: "freeze" },
+		];
+		for (const payload of payloads) {
+			expect(PushPayloadSchema.safeParse(payload).success).toBe(true);
+		}
+	});
+	it("rejects unknown events and bad actions", () => {
+		expect(PushPayloadSchema.safeParse({ event: "nope" }).success).toBe(false);
+		expect(
+			PushPayloadSchema.safeParse({
+				event: "limit_enforced",
+				tag: "g",
+				action: "nuke",
+			}).success,
+		).toBe(false);
+	});
+});
+
+describe("OfflineBufferedOperation", () => {
+	const op = {
+		cursor: 7,
+		idempotencyKey: "TC-1:child:todo/complete:req-1",
+		createdAtUnixMs: 1_760_000_000_000,
+		role: "child",
+		endpoint: "todo/complete",
+		payload: { id: "task-1" },
+	};
+	it("accepts a valid op with opaque payload", () => {
+		expect(OfflineBufferedOperationSchema.safeParse(op).success).toBe(true);
+	});
+	it("rejects desktop roles and negative cursors", () => {
+		expect(
+			OfflineBufferedOperationSchema.safeParse({ ...op, role: "desktop" })
+				.success,
+		).toBe(false);
+		expect(
+			OfflineBufferedOperationSchema.safeParse({ ...op, cursor: -1 }).success,
+		).toBe(false);
+	});
+});
+
+describe("Envelope", () => {
+	it("routes legacy auth, RPC, push, sync and error frames", () => {
+		const frames = [
+			{ type: "auth", token: "secret", role: "desktop" },
+			{
+				type: "auth",
+				authMode: "legacy_token",
+				token: "secret",
+				familyId: "desktop",
+				role: "parent",
+			},
+			{ type: "ws_hello", nonce: "n", relayOrigin: "wss://relay.local" },
+			{ type: "ws_auth", familyId: "F", role: "desktop", signature: "sig" },
+			{ type: "ws_ready", familyId: "F", role: "child", serverTime: 1 },
+			{ type: "mobile_auth", familyId: "F", sessionToken: "st", role: "child" },
+			{ type: "auth_ack", familyId: "F", role: "parent", activePeers: 2 },
+			{ type: "heartbeat", familyId: "F", timestampUnixMs: 1 },
+			{ type: "heartbeat_ack", familyId: "F", timestampUnixMs: 1 },
+			{
+				type: "request",
+				requestId: "r1",
+				familyId: "F",
+				endpoint: "todo/list",
+				params: { date: "2026-10-09" },
+			},
+			{ type: "response", requestId: "r1", familyId: "F", data: [1, 2] },
+			{
+				type: "response",
+				requestId: "r1",
+				familyId: "F",
+				error: "desktop_unavailable",
+			},
+			{
+				type: "event",
+				familyId: "F",
+				payload: { event: "data_version_changed", domain: "todo", version: 9 },
+			},
+			{ type: "e2ee_envelope", familyId: "F", ciphertextBase64: "aGVsbG8=" },
+			{ type: "sync_request", familyId: "F", lastCursor: 0 },
+			{ type: "sync_response", familyId: "F", ops: [], hasMore: false },
+			{ type: "sync_ack", familyId: "F", cursors: [1, 2] },
+			{
+				type: "error",
+				code: "rate_limited",
+				message: "slow down",
+				retryAfterSeconds: 30,
+			},
+		];
+		for (const frame of frames) {
+			expect(EnvelopeSchema.safeParse(frame).success).toBe(true);
+		}
+	});
+	it("rejects unknown types, cross-tenant leaks of shape, and bad codes", () => {
+		expect(EnvelopeSchema.safeParse({ type: "ping" }).success).toBe(false);
+		expect(
+			EnvelopeSchema.safeParse({ type: "request", requestId: "r" }).success,
+		).toBe(false);
+		expect(
+			EnvelopeSchema.safeParse({
+				type: "event",
+				familyId: "F",
+				payload: { event: "limit_warning" },
+			}).success,
+		).toBe(false);
+		expect(
+			EnvelopeSchema.safeParse({ type: "error", code: "boom", message: "x" })
+				.success,
+		).toBe(false);
+	});
+});
