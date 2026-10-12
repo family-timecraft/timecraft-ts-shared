@@ -63,22 +63,15 @@ export const DailyUsageSummarySchema = z.object({
 export type DailyUsageSummary = z.infer<typeof DailyUsageSummarySchema>;
 
 // ---------------------------------------------------------------------------
-// Gamification: tasks and coin economy
+// Gamification: coin economy
+//
+// NOTE: the pre-ledger `TodoTask` sketch lived here (C-02) and was removed:
+// `domain/tasks.ts` (`TaskTemplate`/`TaskInstance`/projections) is the single
+// task truth, frozen from the desktop ledger. `category` is covered by
+// `TaskTemplate.groupName`; coin-denominated rewards (`rewardType: minutes |
+// coins`) are parked for C-13, which will extend `TaskInstance` when coin
+// banking lands.
 // ---------------------------------------------------------------------------
-
-export const TodoTaskSchema = z.object({
-	id: z.string().min(1),
-	templateId: z.string().min(1).optional(),
-	title: z.string().min(1),
-	category: z.enum(["chores", "studies", "sports", "reading"]),
-	status: z.enum(["pending", "completed", "approved", "rejected"]),
-	rewardType: z.enum(["minutes", "coins"]),
-	rewardAmount: z.number().int().nonnegative(),
-	assignedDate: DateStringSchema,
-	completedAt: z.string().optional(),
-	approvedAt: z.string().optional(),
-});
-export type TodoTask = z.infer<typeof TodoTaskSchema>;
 
 export const CoinWalletSchema = z.object({
 	familyId: z.string().min(1),

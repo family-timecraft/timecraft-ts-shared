@@ -4,7 +4,6 @@ export type {
 	WindowSession,
 	TagUsageSlice,
 	DailyUsageSummary,
-	TodoTask,
 	CoinWallet,
 	CoinLedgerEntry,
 } from "./domain/models.js";
@@ -13,10 +12,48 @@ export {
 	WindowSessionSchema,
 	TagUsageSliceSchema,
 	DailyUsageSummarySchema,
-	TodoTaskSchema,
 	CoinWalletSchema,
 	CoinLedgerEntrySchema,
 } from "./domain/models.js";
+
+export type {
+	TaskTemplateId,
+	TaskStatus,
+	RecurrenceDay,
+	TaskTemplate,
+	TaskInstance,
+	ProjectedTask,
+	DayProjection,
+	StaleTemplate,
+	RegenerateReport,
+} from "./domain/tasks.js";
+export {
+	TaskTemplateIdSchema,
+	TaskStatusSchema,
+	RecurrenceDaySchema,
+	TaskTemplateSchema,
+	TaskInstanceSchema,
+	ProjectedTaskSchema,
+	DayProjectionSchema,
+	StaleTemplateSchema,
+	RegenerateReportSchema,
+} from "./domain/tasks.js";
+
+export type {
+	TaskRole,
+	TaskCommand,
+	TaskEndpointCapability,
+	TaskNackReason,
+} from "./domain/task-sync.js";
+export {
+	TaskRoleSchema,
+	TaskCommandSchema,
+	TaskEndpointCapabilitySchema,
+	TASK_ENDPOINTS,
+	REPLAY_DISCIPLINE,
+	TaskNackReasonSchema,
+	TASK_TIME_MODEL,
+} from "./domain/task-sync.js";
 
 export type {
 	PushPayload,

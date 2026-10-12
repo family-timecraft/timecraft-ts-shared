@@ -3,7 +3,6 @@ import {
 	CoinLedgerEntrySchema,
 	CoinWalletSchema,
 	DailyUsageSummarySchema,
-	TodoTaskSchema,
 	WindowSessionSchema,
 } from "../src/domain/models.js";
 
@@ -65,35 +64,6 @@ describe("DailyUsageSummary", () => {
 		expect(
 			DailyUsageSummarySchema.safeParse({ ...summary, totalActiveSeconds: -5 })
 				.success,
-		).toBe(false);
-	});
-});
-
-describe("TodoTask", () => {
-	const task = {
-		id: "task-1",
-		title: "Clean room",
-		category: "chores",
-		status: "pending",
-		rewardType: "coins",
-		rewardAmount: 5,
-		assignedDate: "2026-10-09",
-	};
-	it("accepts a minimal valid task", () => {
-		expect(TodoTaskSchema.safeParse(task).success).toBe(true);
-	});
-	it("rejects unknown category/status and bad dates", () => {
-		expect(
-			TodoTaskSchema.safeParse({ ...task, category: "gaming" }).success,
-		).toBe(false);
-		expect(TodoTaskSchema.safeParse({ ...task, status: "done" }).success).toBe(
-			false,
-		);
-		expect(
-			TodoTaskSchema.safeParse({ ...task, assignedDate: "tomorrow" }).success,
-		).toBe(false);
-		expect(
-			TodoTaskSchema.safeParse({ ...task, rewardAmount: -1 }).success,
 		).toBe(false);
 	});
 });
