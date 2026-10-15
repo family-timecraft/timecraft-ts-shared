@@ -124,11 +124,12 @@ describe("Device pairing", () => {
 	it("accepts QR + request + response", () => {
 		expect(
 			PairingQrPayloadSchema.safeParse({
-				v: 2,
+				v: 1,
 				srv: "wss://relay.local",
 				fid: "TC-ABC",
 				otp: "ABCDEFGH",
 				dpk: "key",
+				vapid: "BD9_key-base64url-65-bytes",
 			}).success,
 		).toBe(true);
 		expect(
@@ -149,16 +150,7 @@ describe("Device pairing", () => {
 			}).success,
 		).toBe(true);
 	});
-	it("rejects wrong QR version, ambiguous OTP chars, and bad SAS codes", () => {
-		expect(
-			PairingQrPayloadSchema.safeParse({
-				v: 1,
-				srv: "s",
-				fid: "f",
-				otp: "ABCDEFGH",
-				dpk: "k",
-			}).success,
-		).toBe(false);
+	it("rejects ambiguous OTP chars and bad SAS codes", () => {
 		// I, L, O, U are excluded from Crockford Base32
 		expect(
 			DevicePairingRequestSchema.safeParse({
@@ -175,6 +167,32 @@ describe("Device pairing", () => {
 				familyId: "F",
 				role: "child",
 				confirmationSasCode: "12345",
+			}).success,
+		).toBe(false);
+	});
+	it("accepts a Version 1 QR carrying the VAPID application-server key", () => {
+		const parsed = PairingQrPayloadSchema.safeParse({
+			v: 1,
+			srv: "wss://relay.local",
+			fid: "TC-ABC",
+			otp: "ABCDEFGH",
+			dpk: "key",
+			vapid: "BD9_key-base64url-65-bytes",
+		});
+		expect(parsed.success).toBe(true);
+		if (parsed.success) {
+			expect(parsed.data.v).toBe(1);
+			expect(parsed.data.vapid).toBe("BD9_key-base64url-65-bytes");
+		}
+	});
+	it("rejects a Version 1 QR without a VAPID key", () => {
+		expect(
+			PairingQrPayloadSchema.safeParse({
+				v: 1,
+				srv: "s",
+				fid: "f",
+				otp: "ABCDEFGH",
+				dpk: "k",
 			}).success,
 		).toBe(false);
 	});

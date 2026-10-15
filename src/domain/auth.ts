@@ -94,15 +94,22 @@ export type RegistrationResponse = z.infer<typeof RegistrationResponseSchema>;
 /** Crockford Base32 single-use OTP (excludes I, L, O, U). */
 const OtpSchema = z.string().regex(/^[0-9A-HJKMNP-TV-Z]{8}$/);
 
-/** Compact dynamic QR payload rendered by the desktop GUI. */
+/**
+ * Compact dynamic QR payload rendered by the desktop GUI.
+ * Version 1: carries the desktop's Web Push application-server key so
+ * pairing itself delivers it — the PWA prefills its push subscription
+ * with the scanned key.
+ */
 export const PairingQrPayloadSchema = z.object({
-	v: z.literal(2),
+	v: z.literal(1),
 	/** Canonical relay WebSocket URL. */
 	srv: z.string().min(1),
 	fid: z.string().min(1),
 	otp: OtpSchema,
 	/** `base64url` 32-byte desktop X25519 key. */
 	dpk: z.string().min(1),
+	/** `base64url` 65-byte P-256 public key (uncompressed point). */
+	vapid: z.string().min(1),
 });
 export type PairingQrPayload = z.infer<typeof PairingQrPayloadSchema>;
 
