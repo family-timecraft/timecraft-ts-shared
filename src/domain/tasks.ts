@@ -20,7 +20,15 @@ import { DateStringSchema } from "./models.js";
 export const TaskTemplateIdSchema = z.string().uuid();
 export type TaskTemplateId = z.infer<typeof TaskTemplateIdSchema>;
 
-/** Full lifecycle set (`business-rules.md` §3); this slice writes a subset. */
+/**
+ * Full lifecycle set (`business-rules.md` §3).
+ *
+ * D-T7: this slice's Rust backend emits 8 of these 10 — `PLANNED` and
+ * `TRANSFER_REQUESTED` are **reserved** for later slices (no Rust code path
+ * writes them yet). The bidirectional gate in `../contract-gates.ts`
+ * (`_taskStatusSubset`) fails `tsc` if the Rust-emitted set ever leaves the
+ * shared union; the PWA's dead `PLANNED` branch was removed (R-8).
+ */
 export const TaskStatusSchema = z.enum([
 	"PLANNED",
 	"AVAILABLE",
