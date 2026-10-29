@@ -36,6 +36,21 @@ export const LegacyAuthPayloadSchema = z.object({
 });
 export type LegacyAuthPayload = z.infer<typeof LegacyAuthPayloadSchema>;
 
+/**
+ * First WS frame in `legacy_token` mode: `{ type: "auth", token, role }`.
+ * The `auth` variant of the shared `EnvelopeSchema`; named here so the
+ * relay can validate the handshake frame without pulling the full union.
+ * `authMode` is optional because clients omit it in the default mode.
+ */
+export const LegacyWsAuthFrameSchema = z.object({
+	type: z.literal("auth"),
+	authMode: z.literal("legacy_token").optional(),
+	token: z.string().min(1),
+	familyId: z.string().min(1).optional(),
+	role: ClientRoleSchema,
+});
+export type LegacyWsAuthFrame = z.infer<typeof LegacyWsAuthFrameSchema>;
+
 // ---------------------------------------------------------------------------
 // Phase 2 multi-tenant: proof-of-work registration handshake
 // ---------------------------------------------------------------------------
