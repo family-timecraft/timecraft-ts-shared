@@ -40,6 +40,14 @@ export const RecurrenceDaySchema = z.number().int().min(0).max(6);
 export type RecurrenceDay = z.infer<typeof RecurrenceDaySchema>;
 
 /**
+ * How a task reward is settled (Rust `RewardUnit`, serde `lowercase`).
+ * Existing records default to coins so their historical payout behavior
+ * is preserved.
+ */
+export const RewardUnitSchema = z.enum(["minutes", "coins"]);
+export type RewardUnit = z.infer<typeof RewardUnitSchema>;
+
+/**
  * Recurring template. `isPaused` doubles as the active flag: new templates
  * are created paused (inactive) and schedule nothing until activated.
  */
@@ -51,6 +59,7 @@ export const TaskTemplateSchema = z.object({
 	isRecurring: z.boolean(),
 	recurrenceDays: z.array(RecurrenceDaySchema),
 	defaultRewardMinutes: z.number().nonnegative(),
+	rewardUnit: RewardUnitSchema,
 	requiresApproval: z.boolean(),
 	isPaused: z.boolean(),
 });
@@ -68,10 +77,12 @@ export const TaskInstanceSchema = z.object({
 	title: z.string().min(1),
 	status: TaskStatusSchema,
 	rewardMinutes: z.number().nonnegative(),
+	rewardUnit: RewardUnitSchema,
 	requiresApproval: z.boolean(),
 	completedAt: z.number().int().nonnegative().nullable(),
 	approvedAt: z.number().int().nonnegative().nullable(),
 	calculatedRewardMinutes: z.number().nonnegative().nullable(),
+	childComment: z.string().nullable(),
 });
 export type TaskInstance = z.infer<typeof TaskInstanceSchema>;
 
@@ -86,6 +97,7 @@ export const ProjectedTaskSchema = z.object({
 	date: DateStringSchema,
 	title: z.string().min(1),
 	rewardMinutes: z.number().nonnegative(),
+	rewardUnit: RewardUnitSchema,
 	requiresApproval: z.boolean(),
 });
 export type ProjectedTask = z.infer<typeof ProjectedTaskSchema>;

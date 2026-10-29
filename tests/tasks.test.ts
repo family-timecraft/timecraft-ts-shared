@@ -18,6 +18,7 @@ const template = {
 	isRecurring: true,
 	recurrenceDays: [0, 1, 2, 3, 4],
 	defaultRewardMinutes: 10,
+	rewardUnit: "minutes",
 	requiresApproval: false,
 	isPaused: false,
 };
@@ -29,10 +30,12 @@ const instance = {
 	title: "Morning pages",
 	status: "AVAILABLE",
 	rewardMinutes: 10,
+	rewardUnit: "minutes",
 	requiresApproval: false,
 	completedAt: null,
 	approvedAt: null,
 	calculatedRewardMinutes: null,
+	childComment: null,
 };
 
 describe("TaskTemplate", () => {
@@ -87,12 +90,10 @@ describe("TaskInstance", () => {
 	});
 	it("rejects negative rewards and malformed dates", () => {
 		expect(
-			TaskInstanceSchema.safeParse({ ...instance, rewardMinutes: -1 })
-				.success,
+			TaskInstanceSchema.safeParse({ ...instance, rewardMinutes: -1 }).success,
 		).toBe(false);
 		expect(
-			TaskInstanceSchema.safeParse({ ...instance, date: "12/10/2026" })
-				.success,
+			TaskInstanceSchema.safeParse({ ...instance, date: "12/10/2026" }).success,
 		).toBe(false);
 	});
 });
@@ -108,6 +109,7 @@ describe("DayProjection", () => {
 				date: "2026-10-12",
 				title: "Scheduled pages",
 				rewardMinutes: 10,
+				rewardUnit: "minutes",
 				requiresApproval: false,
 			},
 		],

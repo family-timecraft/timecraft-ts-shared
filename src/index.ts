@@ -19,6 +19,7 @@ export {
 export type {
 	TaskTemplateId,
 	TaskStatus,
+	RewardUnit,
 	RecurrenceDay,
 	TaskTemplate,
 	TaskInstance,
@@ -30,6 +31,7 @@ export type {
 export {
 	TaskTemplateIdSchema,
 	TaskStatusSchema,
+	RewardUnitSchema,
 	RecurrenceDaySchema,
 	TaskTemplateSchema,
 	TaskInstanceSchema,
