@@ -1,6 +1,7 @@
 -- TimeCraft usage.db — raw window-session event journal (SCHEMA v1).
 --
--- Source of truth: migration-research/shared-contracts-specification-v2.md §6.1.
+-- Source of truth: migration-research/shared-contracts-specification-v2.md
+--   §6.1.
 -- Consumed by: timecraft-wayland-tracker (sole writer, WAL mode),
 --              timecraft-desktop-linux analytics (reader).
 -- Domain mirror: WindowSession in src/domain/models.ts
@@ -41,11 +42,14 @@ CREATE TABLE IF NOT EXISTS window_sessions (
     end_time INTEGER NOT NULL CHECK (end_time >= 0),
     duration_seconds INTEGER NOT NULL CHECK (duration_seconds >= 0),
     is_active INTEGER NOT NULL CHECK (is_active IN (0, 1)),
-    -- Lowercase tag from tag_rules; '' when no rule matched (WindowSession.assignedTag).
+    -- Lowercase tag from tag_rules; '' when no rule matched
+    --   (WindowSession.assignedTag).
     assigned_tag TEXT NOT NULL DEFAULT '',
     created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
     CHECK (end_time >= start_time)
 );
-CREATE INDEX IF NOT EXISTS idx_sessions_time ON window_sessions(start_time, end_time);
-CREATE INDEX IF NOT EXISTS idx_sessions_app ON window_sessions(app_name);
-CREATE INDEX IF NOT EXISTS idx_sessions_tag ON window_sessions(assigned_tag);
+CREATE INDEX IF NOT EXISTS idx_sessions_time ON window_sessions (
+    start_time, end_time
+);
+CREATE INDEX IF NOT EXISTS idx_sessions_app ON window_sessions (app_name);
+CREATE INDEX IF NOT EXISTS idx_sessions_tag ON window_sessions (assigned_tag);

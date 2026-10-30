@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { ClientRoleSchema } from "./auth.js";
+import { ClientRoleSchema, LegacyWsAuthFrameSchema } from "./auth.js";
 
 /**
  * WebSocket framing and RPC envelopes.
@@ -63,13 +63,7 @@ export type OfflineBufferedOperation = z.infer<
 
 export const EnvelopeSchema = z.discriminatedUnion("type", [
 	// -- Authentication & connection lifecycle --
-	z.object({
-		type: z.literal("auth"),
-		authMode: z.literal("legacy_token").optional(),
-		token: z.string().min(1),
-		familyId: z.string().min(1).optional(),
-		role: ClientRoleSchema,
-	}),
+	LegacyWsAuthFrameSchema,
 	z.object({
 		type: z.literal("ws_hello"),
 		nonce: z.string().min(1),

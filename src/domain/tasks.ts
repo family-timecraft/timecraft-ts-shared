@@ -20,7 +20,15 @@ import { DateStringSchema } from "./models.js";
 export const TaskTemplateIdSchema = z.string().uuid();
 export type TaskTemplateId = z.infer<typeof TaskTemplateIdSchema>;
 
-/** Full lifecycle set (`business-rules.md` §3); this slice writes a subset. */
+/**
+ * Full lifecycle set (`business-rules.md` §3).
+ *
+ * D-T7: this slice's Rust backend emits 8 of these 10 — `PLANNED` and
+ * `TRANSFER_REQUESTED` are **reserved** for later slices (no Rust code path
+ * writes them yet). The bidirectional gate in `../contract-gates.ts`
+ * (`_taskStatusSubset`) fails `tsc` if the Rust-emitted set ever leaves the
+ * shared union; the PWA's dead `PLANNED` branch was removed (R-8).
+ */
 export const TaskStatusSchema = z.enum([
 	"PLANNED",
 	"AVAILABLE",
@@ -40,6 +48,14 @@ export const RecurrenceDaySchema = z.number().int().min(0).max(6);
 export type RecurrenceDay = z.infer<typeof RecurrenceDaySchema>;
 
 /**
+ * How a task reward is settled (Rust `RewardUnit`, serde `lowercase`).
+ * Existing records default to coins so their historical payout behavior
+ * is preserved.
+ */
+export const RewardUnitSchema = z.enum(["minutes", "coins"]);
+export type RewardUnit = z.infer<typeof RewardUnitSchema>;
+
+/**
  * Recurring template. `isPaused` doubles as the active flag: new templates
  * are created paused (inactive) and schedule nothing until activated.
  */
@@ -51,6 +67,7 @@ export const TaskTemplateSchema = z.object({
 	isRecurring: z.boolean(),
 	recurrenceDays: z.array(RecurrenceDaySchema),
 	defaultRewardMinutes: z.number().nonnegative(),
+	rewardUnit: RewardUnitSchema,
 	requiresApproval: z.boolean(),
 	isPaused: z.boolean(),
 });
@@ -68,10 +85,12 @@ export const TaskInstanceSchema = z.object({
 	title: z.string().min(1),
 	status: TaskStatusSchema,
 	rewardMinutes: z.number().nonnegative(),
+	rewardUnit: RewardUnitSchema,
 	requiresApproval: z.boolean(),
 	completedAt: z.number().int().nonnegative().nullable(),
 	approvedAt: z.number().int().nonnegative().nullable(),
 	calculatedRewardMinutes: z.number().nonnegative().nullable(),
+	childComment: z.string().nullable(),
 });
 export type TaskInstance = z.infer<typeof TaskInstanceSchema>;
 
@@ -86,6 +105,7 @@ export const ProjectedTaskSchema = z.object({
 	date: DateStringSchema,
 	title: z.string().min(1),
 	rewardMinutes: z.number().nonnegative(),
+	rewardUnit: RewardUnitSchema,
 	requiresApproval: z.boolean(),
 });
 export type ProjectedTask = z.infer<typeof ProjectedTaskSchema>;

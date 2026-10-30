@@ -1,6 +1,7 @@
 -- TimeCraft processed.db — rules, limits, tasks, coins, identity (SCHEMA v1).
 --
--- Source of truth: migration-research/shared-contracts-specification-v2.md §6.2.
+-- Source of truth: migration-research/shared-contracts-specification-v2.md
+--   §6.2.
 -- Consumed by: timecraft-desktop-linux (rules engine, quota enforcement,
 --              gamification), timecraft-relay-server (identity lookup).
 -- Domain mirrors in src/domain/models.ts:
@@ -39,7 +40,11 @@ CREATE TABLE IF NOT EXISTS device_identity (
     family_id TEXT PRIMARY KEY,
     public_key_hex TEXT NOT NULL,
     auth_mode TEXT NOT NULL DEFAULT 'legacy_token'
-        CHECK (auth_mode IN ('legacy_token', 'open_pow', 'invite_only', 'cloud_oauth_e2ee')),
+    CHECK (
+        auth_mode IN (
+            'legacy_token', 'open_pow', 'invite_only', 'cloud_oauth_e2ee'
+        )
+    ),
     registered_at INTEGER NOT NULL CHECK (registered_at >= 0),
     relay_url TEXT NOT NULL
 );
@@ -53,7 +58,7 @@ CREATE TABLE IF NOT EXISTS tag_rules (
     tag_name TEXT NOT NULL CHECK (length(tag_name) > 0),
     created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
 );
-CREATE INDEX IF NOT EXISTS idx_tag_rules_priority ON tag_rules(priority);
+CREATE INDEX IF NOT EXISTS idx_tag_rules_priority ON tag_rules (priority);
 
 -- Daily Aggregations and Limits
 CREATE TABLE IF NOT EXISTS daily_tag_limits (
@@ -65,15 +70,19 @@ CREATE TABLE IF NOT EXISTS daily_tag_limits (
     bonus_minutes INTEGER NOT NULL DEFAULT 0 CHECK (bonus_minutes >= 0),
     PRIMARY KEY (date_str, tag_name)
 );
-CREATE INDEX IF NOT EXISTS idx_daily_limits_tag ON daily_tag_limits(tag_name);
+CREATE INDEX IF NOT EXISTS idx_daily_limits_tag ON daily_tag_limits (tag_name);
 
 -- Todo Tasks
 CREATE TABLE IF NOT EXISTS todo_tasks (
     id TEXT PRIMARY KEY,
     template_id TEXT,
     title TEXT NOT NULL CHECK (length(title) > 0),
-    category TEXT NOT NULL CHECK (category IN ('chores', 'studies', 'sports', 'reading')),
-    status TEXT NOT NULL CHECK (status IN ('pending', 'completed', 'approved', 'rejected')),
+    category TEXT NOT NULL CHECK (
+        category IN ('chores', 'studies', 'sports', 'reading')
+    ),
+    status TEXT NOT NULL CHECK (
+        status IN ('pending', 'completed', 'approved', 'rejected')
+    ),
     reward_type TEXT NOT NULL CHECK (reward_type IN ('minutes', 'coins')),
     reward_amount INTEGER NOT NULL CHECK (reward_amount >= 0),
     assigned_date TEXT NOT NULL CHECK (assigned_date LIKE '____-__-__'),
@@ -81,8 +90,8 @@ CREATE TABLE IF NOT EXISTS todo_tasks (
     approved_at TEXT,
     created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
 );
-CREATE INDEX IF NOT EXISTS idx_todo_tasks_date ON todo_tasks(assigned_date);
-CREATE INDEX IF NOT EXISTS idx_todo_tasks_status ON todo_tasks(status);
+CREATE INDEX IF NOT EXISTS idx_todo_tasks_date ON todo_tasks (assigned_date);
+CREATE INDEX IF NOT EXISTS idx_todo_tasks_status ON todo_tasks (status);
 
 -- Coin Economy Tables
 CREATE TABLE IF NOT EXISTS coin_wallets (
@@ -90,22 +99,31 @@ CREATE TABLE IF NOT EXISTS coin_wallets (
     balance_coins INTEGER NOT NULL DEFAULT 0 CHECK (balance_coins >= 0),
     lifetime_earned INTEGER NOT NULL DEFAULT 0 CHECK (lifetime_earned >= 0),
     lifetime_spent INTEGER NOT NULL DEFAULT 0 CHECK (lifetime_spent >= 0),
-    -- Epoch mirror of CoinWallet.lastUpdatedUnixSec (updated_at is the TEXT twin).
-    last_updated_unix_sec INTEGER NOT NULL DEFAULT 0 CHECK (last_updated_unix_sec >= 0),
+    -- Epoch mirror of CoinWallet.lastUpdatedUnixSec
+    --   (updated_at is the TEXT twin).
+    last_updated_unix_sec INTEGER NOT NULL DEFAULT 0 CHECK (
+        last_updated_unix_sec >= 0
+    ),
     updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
 );
 
 CREATE TABLE IF NOT EXISTS coin_ledger (
     id TEXT PRIMARY KEY,
-    family_id TEXT NOT NULL REFERENCES coin_wallets(family_id),
+    family_id TEXT NOT NULL REFERENCES coin_wallets (family_id),
     transaction_type TEXT NOT NULL
-        CHECK (transaction_type IN ('TASK_REWARD', 'REDEEM_MINUTES', 'REDEEM_CASH', 'MANUAL_GRANT')),
+    CHECK (
+        transaction_type IN (
+            'TASK_REWARD', 'REDEEM_MINUTES', 'REDEEM_CASH', 'MANUAL_GRANT'
+        )
+    ),
     amount INTEGER NOT NULL,
     balance_after INTEGER NOT NULL CHECK (balance_after >= 0),
     reference_id TEXT,
     notes TEXT,
     -- Epoch mirror of CoinLedgerEntry.createdAtUnixSec.
-    created_at_unix_sec INTEGER NOT NULL DEFAULT 0 CHECK (created_at_unix_sec >= 0),
+    created_at_unix_sec INTEGER NOT NULL DEFAULT 0 CHECK (
+        created_at_unix_sec >= 0
+    ),
     created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
 );
-CREATE INDEX IF NOT EXISTS idx_coin_ledger_family ON coin_ledger(family_id);
+CREATE INDEX IF NOT EXISTS idx_coin_ledger_family ON coin_ledger (family_id);

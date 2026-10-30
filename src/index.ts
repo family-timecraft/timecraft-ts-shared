@@ -19,6 +19,7 @@ export {
 export type {
 	TaskTemplateId,
 	TaskStatus,
+	RewardUnit,
 	RecurrenceDay,
 	TaskTemplate,
 	TaskInstance,
@@ -30,6 +31,7 @@ export type {
 export {
 	TaskTemplateIdSchema,
 	TaskStatusSchema,
+	RewardUnitSchema,
 	RecurrenceDaySchema,
 	TaskTemplateSchema,
 	TaskInstanceSchema,
@@ -70,6 +72,7 @@ export type {
 	AuthMode,
 	ClientRole,
 	LegacyAuthPayload,
+	LegacyWsAuthFrame,
 	ChallengeRequest,
 	ChallengeResponse,
 	RegistrationPayload,
@@ -84,6 +87,7 @@ export {
 	AuthModeSchema,
 	ClientRoleSchema,
 	LegacyAuthPayloadSchema,
+	LegacyWsAuthFrameSchema,
 	ChallengeRequestSchema,
 	ChallengeResponseSchema,
 	RegistrationPayloadSchema,
