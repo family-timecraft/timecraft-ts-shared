@@ -47,4 +47,4 @@ Rules:
 | `pnpm test`      | `vitest run` (schemas, gates, presentation) |
 
 Apps verify against this package after changing it: desktop
-(`pnpm test` + `npx tsc --noEmit`), PWA (`pnpm typecheck && pnpm test`).
+(`pnpm test` + `pnpm exec tsc --noEmit`), PWA (`pnpm typecheck && pnpm test`).
