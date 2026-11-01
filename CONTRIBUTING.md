@@ -1,4 +1,4 @@
-# Contributing to timecraft-ts-shared
+# Contributing to TimeCraft TS Shared
 
 Code contributions are not currently accepted; suggestions, bug reports, and
 comments are welcome. Use the issue forms in this repository to file feedback.

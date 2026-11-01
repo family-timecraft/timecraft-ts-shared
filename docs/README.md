@@ -1,9 +1,9 @@
-# timecraft-ts-shared — Component Docs
+# TimeCraft TS Shared — Component Docs
 
-> Scope: canonical TypeScript domain contracts for TimeCraft
-> (`@timecraft/shared`, subsystem `06-Contracts`). Local sibling checkout
-> only — never published; consumed by the TimeCraft client applications via
-> `workspace:*`.
+`@timecraft/shared` is TimeCraft's canonical TypeScript domain contracts
+package (subsystem `06-Contracts`). It is a local sibling checkout only —
+never published — and is consumed by the TimeCraft client applications via
+`workspace:*`.
 
 ## 1. Layout
 

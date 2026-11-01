@@ -1,4 +1,4 @@
-# timecraft-ts-shared
+# TimeCraft TS Shared
 
 Canonical TypeScript domain contracts for the TimeCraft platform: Zod schemas
 for domain models, WebSocket envelopes, task-ledger and offline-sync
