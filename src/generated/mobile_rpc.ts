@@ -4,7 +4,7 @@
  * Per-family coin wallet answering `get_wallet`.
  *
  * Wire shape: shared `CoinWallet` (family-scoped). Distinct from the
- * desktop's per-child `ChildCoinWallet` (`bonus.rs`) — R-4: the two are
+ * desktop's per-child `ChildCoinWallet` (`bonus.rs`) — the two are
  * different entities and no longer share a type name.
  */
 export type CoinWallet = { familyId: string, balanceCoins: number, lifetimeEarned: number, lifetimeSpent: number, lastUpdatedUnixSec: number, };
@@ -12,7 +12,7 @@ export type CoinWallet = { familyId: string, balanceCoins: number, lifetimeEarne
 /**
  * Daily usage roll-up answering `get_usage_summary`.
  *
- * Wire shape: shared `DailyUsageSummary` (R-2: a real struct instead of a
+ * Wire shape: shared `DailyUsageSummary` (a real struct instead of a
  * `json!` literal, so the PWA-facing contract is compiler-checked).
  */
 export type DailyUsageSummary = { date: string, familyId: string, totalActiveSeconds: number, totalSessions: number, tagBreakdown: Array<TagUsageSlice>, };

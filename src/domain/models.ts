@@ -3,11 +3,10 @@ import { z } from "zod";
 /**
  * Canonical domain data models.
  *
- * Source of truth: `migration-research/shared-contracts-specification-v2.md` §4.
- * Schemas are authoritative — every exported type is `z.infer` of its schema,
- * so validators and interfaces cannot drift. Shape-only validation lives here;
- * business rules (state machines, quotas, role matrices) live in the owning
- * components per `docs/domain/business-rules.md`.
+ * Schemas are authoritative — every exported type is `z.infer` of its
+ * schema, so validators and interfaces cannot drift. Shape-only validation
+ * lives here; business rules (state machines, quotas, role matrices) live
+ * in the owning components.
  */
 
 /** `YYYY-MM-DD` calendar date. */
@@ -65,12 +64,10 @@ export type DailyUsageSummary = z.infer<typeof DailyUsageSummarySchema>;
 // ---------------------------------------------------------------------------
 // Gamification: coin economy
 //
-// NOTE: the pre-ledger `TodoTask` sketch lived here (C-02) and was removed:
-// `domain/tasks.ts` (`TaskTemplate`/`TaskInstance`/projections) is the single
-// task truth, frozen from the desktop ledger. `category` is covered by
-// `TaskTemplate.groupName`; coin-denominated rewards (`rewardType: minutes |
-// coins`) are parked for C-13, which will extend `TaskInstance` when coin
-// banking lands.
+// `domain/tasks.ts` (`TaskTemplate`/`TaskInstance`/projections) is the
+// single task truth. `category` is covered by `TaskTemplate.groupName`;
+// coin-denominated rewards (`rewardType: minutes | coins`) are not modeled
+// on `TaskInstance`.
 // ---------------------------------------------------------------------------
 
 export const CoinWalletSchema = z.object({

@@ -3,9 +3,7 @@ import { z } from "zod";
 /**
  * Pluggable authentication and registration contracts.
  *
- * Source of truth: `migration-research/shared-contracts-specification-v2.md` §2
- * and `migration-research/data-sync-architecture-en-v4.md` §2.
- * Phase 1 MVP baseline is `legacy_token`; `open_pow` / `invite_only`
+ * The MVP baseline is `legacy_token`; `open_pow` / `invite_only`
  * (+ future `cloud_oauth_e2ee`) hook into the same `AuthMode` union and the
  * `IAuthStrategy` surface the relay implements.
  */
@@ -22,7 +20,7 @@ export const ClientRoleSchema = z.enum(["desktop", "parent", "child"]);
 export type ClientRole = z.infer<typeof ClientRoleSchema>;
 
 // ---------------------------------------------------------------------------
-// Phase 1 MVP baseline: legacy static token
+// Baseline: legacy static token
 // ---------------------------------------------------------------------------
 
 /** Desktop/mobile handshake against the relay's pre-shared `ADMIN_TOKEN`. */
@@ -52,7 +50,7 @@ export const LegacyWsAuthFrameSchema = z.object({
 export type LegacyWsAuthFrame = z.infer<typeof LegacyWsAuthFrameSchema>;
 
 // ---------------------------------------------------------------------------
-// Phase 2 multi-tenant: proof-of-work registration handshake
+// Reserved: proof-of-work registration handshake
 // ---------------------------------------------------------------------------
 
 /** 1. Desktop requests a computational challenge. */
@@ -162,7 +160,7 @@ export interface AuthResult {
 
 /**
  * Contract the relay's `IAuthStrategy` implementations satisfy
- * (`LegacyTokenStrategy` active in Phase 1; `open_pow` / `invite_only`
+ * (`LegacyTokenStrategy` active; `open_pow` / `invite_only`
  * strategies plug in without changing call sites).
  */
 export interface IAuthStrategy {

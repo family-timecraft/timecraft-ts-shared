@@ -3,8 +3,8 @@
 
 Applies sql/usage.sql -> usage.db and sql/processed.sql -> processed.db,
 then inserts a realistic school-age week pattern (weekday study/coding +
-capped evening games/video/social, looser weekends) so Stage 2 desktop work
-is fully decoupled from the Stage 1 tracker daemon.
+capped evening games/video/social, looser weekends) so desktop work
+is fully decoupled from the tracker daemon.
 
 Stdlib only. Deterministic (default seed 42). Must complete in < 2 s.
 

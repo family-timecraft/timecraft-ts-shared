@@ -21,13 +21,13 @@ export const TaskTemplateIdSchema = z.string().uuid();
 export type TaskTemplateId = z.infer<typeof TaskTemplateIdSchema>;
 
 /**
- * Full lifecycle set (`business-rules.md` §3).
+ * Full lifecycle set.
  *
- * D-T7: this slice's Rust backend emits 8 of these 10 — `PLANNED` and
- * `TRANSFER_REQUESTED` are **reserved** for later slices (no Rust code path
- * writes them yet). The bidirectional gate in `../contract-gates.ts`
- * (`_taskStatusSubset`) fails `tsc` if the Rust-emitted set ever leaves the
- * shared union; the PWA's dead `PLANNED` branch was removed (R-8).
+ * The Rust backend emits 8 of these 10 — `PLANNED` and
+ * `TRANSFER_REQUESTED` are **reserved** (no code path writes them yet).
+ * The bidirectional gate in `../contract-gates.ts` (`_taskStatusSubset`)
+ * fails `tsc` if the Rust-emitted set ever leaves the shared union; the
+ * PWA's dead `PLANNED` branch was removed.
  */
 export const TaskStatusSchema = z.enum([
 	"PLANNED",
@@ -95,8 +95,8 @@ export const TaskInstanceSchema = z.object({
 export type TaskInstance = z.infer<typeof TaskInstanceSchema>;
 
 /**
- * In-memory projection of a not-yet-materialized task (reference
- * "projected tasks", `business-rules.md` rule 10). `instanceId` links the
+ * In-memory projection of a not-yet-materialized task: what viewing a
+ * day would generate without writing any row. `instanceId` links the
  * already-materialized row when one exists.
  */
 export const ProjectedTaskSchema = z.object({

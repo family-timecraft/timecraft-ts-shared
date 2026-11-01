@@ -7,7 +7,7 @@ import { z } from "zod";
  * unreachable and *who* may invoke them. Transition effects and guard
  * implementations live in the owners (desktop `tasks.rs` decides, the relay
  * offline domain mirrors guards for immediate feedback); replay semantics
- * follow ADR 0002 (`business-rules.md` §8).
+ * follow the first-writer-wins discipline (cursor order decides).
  *
  * Roles here are family roles (`owner`/`manager`/`child`), distinct from the
  * device kinds in `auth.ts` (`desktop`/`parent`/`child`): a parent's phone
@@ -55,7 +55,7 @@ export type TaskEndpointCapability = z.infer<
  * transition is role-checked again at replay). Bulk `generate_day` and all
  * template mutations stay `owner`/`manager`.
  *
- * Scope (R-9, type-topology plan): this is the **desktop** task-command
+ * Scope: this is the **desktop** task-command
  * vocabulary (13 commands). The mobile RPC surface
  * (`timecraft-desktop-linux/src-tauri/src/mobile_rpc.rs` `dispatch`) is a
  * subset — 4 task commands (`project_day`, `complete_task_instance`,
