@@ -68,19 +68,71 @@ export type TaskEndpointCapability = z.infer<
  * (`taskEndpoint()` in `rpc.ts`).
  */
 export const TASK_ENDPOINTS: TaskEndpointCapability[] = [
-	{ endpoint: "project_day", readOnly: true, allowedRoles: ["owner", "manager", "child"] },
-	{ endpoint: "project_range", readOnly: true, allowedRoles: ["owner", "manager", "child"] },
-	{ endpoint: "stale_templates", readOnly: true, allowedRoles: ["owner", "manager", "child"] },
-	{ endpoint: "list_task_templates", readOnly: true, allowedRoles: ["owner", "manager", "child"] },
-	{ endpoint: "complete_task_instance", readOnly: false, allowedRoles: ["owner", "manager", "child"] },
-	{ endpoint: "materialize_task_instance", readOnly: false, allowedRoles: ["owner", "manager", "child"] },
-	{ endpoint: "generate_day", readOnly: false, allowedRoles: ["owner", "manager"] },
-	{ endpoint: "add_task_template", readOnly: false, allowedRoles: ["owner", "manager"] },
-	{ endpoint: "update_task_template", readOnly: false, allowedRoles: ["owner", "manager"] },
-	{ endpoint: "pause_task_template", readOnly: false, allowedRoles: ["owner", "manager"] },
-	{ endpoint: "approve_task_instance", readOnly: false, allowedRoles: ["owner", "manager"] },
-	{ endpoint: "reject_task_instance", readOnly: false, allowedRoles: ["owner", "manager"] },
-	{ endpoint: "regenerate_template", readOnly: false, allowedRoles: ["owner", "manager"] },
+	{
+		endpoint: "project_day",
+		readOnly: true,
+		allowedRoles: ["owner", "manager", "child"],
+	},
+	{
+		endpoint: "project_range",
+		readOnly: true,
+		allowedRoles: ["owner", "manager", "child"],
+	},
+	{
+		endpoint: "stale_templates",
+		readOnly: true,
+		allowedRoles: ["owner", "manager", "child"],
+	},
+	{
+		endpoint: "list_task_templates",
+		readOnly: true,
+		allowedRoles: ["owner", "manager", "child"],
+	},
+	{
+		endpoint: "complete_task_instance",
+		readOnly: false,
+		allowedRoles: ["owner", "manager", "child"],
+	},
+	{
+		endpoint: "materialize_task_instance",
+		readOnly: false,
+		allowedRoles: ["owner", "manager", "child"],
+	},
+	{
+		endpoint: "generate_day",
+		readOnly: false,
+		allowedRoles: ["owner", "manager"],
+	},
+	{
+		endpoint: "add_task_template",
+		readOnly: false,
+		allowedRoles: ["owner", "manager"],
+	},
+	{
+		endpoint: "update_task_template",
+		readOnly: false,
+		allowedRoles: ["owner", "manager"],
+	},
+	{
+		endpoint: "pause_task_template",
+		readOnly: false,
+		allowedRoles: ["owner", "manager"],
+	},
+	{
+		endpoint: "approve_task_instance",
+		readOnly: false,
+		allowedRoles: ["owner", "manager"],
+	},
+	{
+		endpoint: "reject_task_instance",
+		readOnly: false,
+		allowedRoles: ["owner", "manager"],
+	},
+	{
+		endpoint: "regenerate_template",
+		readOnly: false,
+		allowedRoles: ["owner", "manager"],
+	},
 ];
 
 /** Replay discipline: cursor order decides; the loser gets a nack + event. */

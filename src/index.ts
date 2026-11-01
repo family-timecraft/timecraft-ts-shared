@@ -96,3 +96,9 @@ export {
 	DevicePairingRequestSchema,
 	DevicePairingResponseSchema,
 } from "./domain/auth.js";
+
+// ---------------------------------------------------------------------------
+// Presentation helpers (pure, framework-free)
+// ---------------------------------------------------------------------------
+
+export { todayLocalDate } from "./presentation/format.js";
