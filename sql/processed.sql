@@ -1,9 +1,7 @@
 -- TimeCraft processed.db — rules, limits, tasks, coins, identity (SCHEMA v1).
 --
--- Source of truth: migration-research/shared-contracts-specification-v2.md
---   §6.2.
 -- Consumed by: timecraft-desktop-linux (rules engine, quota enforcement,
---              gamification), timecraft-relay-server (identity lookup).
+--              gamification), the relay service (identity lookup).
 -- Domain mirrors in src/domain/models.ts:
 --   daily_tag_limits(date_str, tag_name, allowed_minutes, used_seconds)
 --     <-> DailyUsageSummary/TagUsageSlice (date, tagBreakdown[].tag/.seconds,

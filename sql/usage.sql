@@ -1,7 +1,5 @@
 -- TimeCraft usage.db — raw window-session event journal (SCHEMA v1).
 --
--- Source of truth: migration-research/shared-contracts-specification-v2.md
---   §6.1.
 -- Consumed by: timecraft-wayland-tracker (sole writer, WAL mode),
 --              timecraft-desktop-linux analytics (reader).
 -- Domain mirror: WindowSession in src/domain/models.ts
