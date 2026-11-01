@@ -7,9 +7,9 @@ export type DayProjection = { date: string, instances: Array<TaskInstance>, proj
 
 /**
  * In-memory projection of a not-yet-materialized task: what viewing a day
- * would generate, without writing any row (reference `projected tasks`,
- * `business-rules.md` rule 10). `instance_id` links the already-materialized
- * row when one exists, so the view can overlay real rows over projections.
+ * would generate, without writing any row. `instance_id` links the
+ * already-materialized row when one exists, so the view can overlay real
+ * rows over projections.
  */
 export type ProjectedTask = { templateId: string, instanceId: number | null, date: string, title: string, rewardMinutes: number, rewardUnit: RewardUnit, requiresApproval: boolean, };
 
@@ -36,11 +36,11 @@ export type StaleTemplate = { templateId: string, staleCount: number, };
 export type TaskInstance = { id: number, templateId: string | null, date: string, title: string, status: TaskStatus, rewardMinutes: number, rewardUnit: RewardUnit, requiresApproval: boolean, completedAt: number | null, approvedAt: number | null, calculatedRewardMinutes: number | null, childComment: string | null, };
 
 /**
- * Task lifecycle statuses this slice emits (R-5: a real enum instead of
+ * Task lifecycle statuses this slice emits (a real enum instead of
  * `String`, so ts-rs emits the union and consumers keep exhaustiveness).
  *
  * 8 variants = shared's 10-state `TaskStatusSchema` minus `PLANNED` and
- * `TRANSFER_REQUESTED`, which are reserved for later slices (D-T7). The
+ * `TRANSFER_REQUESTED`, which are reserved (no code path writes them). The
  * wire value is the `SCREAMING_SNAKE` name; `as_str()` feeds the SQL guards.
  */
 export type TaskStatus = "AVAILABLE" | "COMPLETED_PENDING" | "COMPLETED_APPROVED" | "REJECTED" | "MISSED" | "TRANSFERRED" | "CANCELLED" | "IGNORED";

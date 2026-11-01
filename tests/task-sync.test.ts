@@ -17,7 +17,7 @@ function capability(endpoint: TaskCommand) {
 }
 
 describe("TaskCommand", () => {
-	it("covers the frozen C-12 command surface", () => {
+	it("covers the frozen task-command surface", () => {
 		for (const command of [
 			"project_day",
 			"project_range",

@@ -4,11 +4,10 @@ import { ClientRoleSchema, LegacyWsAuthFrameSchema } from "./auth.js";
 /**
  * WebSocket framing and RPC envelopes.
  *
- * Source of truth: `migration-research/shared-contracts-specification-v2.md` §3.
  * Every frame crossing the relay boundary is an `Envelope` member,
  * discriminated by `type`. `familyId` scopes tenant isolation; RPC pairs
  * correlate by `requestId`; push fan-out carries `PushPayload`; reconnect
- * reconciliation runs the `sync_*` cycle (ADR 0002).
+ * reconciliation runs the `sync_*` cycle.
  */
 
 // ---------------------------------------------------------------------------
@@ -41,7 +40,7 @@ export const PushPayloadSchema = z.discriminatedUnion("event", [
 export type PushPayload = z.infer<typeof PushPayloadSchema>;
 
 // ---------------------------------------------------------------------------
-// Offline reconciliation (ADR 0002)
+// Offline reconciliation
 // ---------------------------------------------------------------------------
 
 export const OfflineBufferedOperationSchema = z.object({

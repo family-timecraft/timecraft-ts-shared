@@ -1,5 +1,5 @@
 /**
- * Cross-repo contract gates (type-topology plan, Phase 4; D-T1…D-T4).
+ * Cross-repo contract gates.
  *
  * Rust is the SSOT for every entity it puts on the wire: `cargo test` in
  * `timecraft-desktop-linux` regenerates `./generated/*.ts` (ts-rs, byte-
@@ -11,7 +11,7 @@
  * - `Subset<A, B>`: one-directional (`A` assignable to `B`) where the two
  *   sides deliberately differ:
  *   - `TaskStatus` — shared declares 10 lifecycle states, Rust emits 8
- *     (`PLANNED`/`TRANSFER_REQUESTED` are reserved; D-T7), so the Rust set
+ *     (`PLANNED`/`TRANSFER_REQUESTED` are reserved), so the Rust set
  *     must be a subset of the shared union.
  *   - `PairingQrPayload.v` — zod narrows to the literal `1`, Rust types it
  *     as `number` (zod carries the scalar constraint ts-rs cannot express).
@@ -66,7 +66,7 @@ export type Exact<A, B> = [A] extends [B]
 export type Subset<A, B> = [A] extends [B] ? true : never;
 
 /** Replaces every `status` member (arrays and nested objects included)
- * with shared's `TaskStatus` so the deliberate D-T7 union gap doesn't mask
+ * with shared's `TaskStatus` so the deliberate union gap doesn't mask
  * field drift in `TaskInstance`/`DayProjection`. */
 export type NormalizeStatus<T> =
 	T extends ReadonlyArray<infer U>
