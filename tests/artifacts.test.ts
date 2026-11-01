@@ -8,10 +8,6 @@ import { describe, expect, it } from "vitest";
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const usageSql = readFileSync(join(ROOT, "sql", "usage.sql"), "utf-8");
 const processedSql = readFileSync(join(ROOT, "sql", "processed.sql"), "utf-8");
-const dbusXml = readFileSync(
-	join(ROOT, "dbus", "org.gnome.Shell.Extensions.FocusedWindow.xml"),
-	"utf-8",
-);
 
 function sqliteExecutes(schemaPath: string): void {
 	const script = `import sqlite3,sys;conn=sqlite3.connect(':memory:');conn.executescript(open(sys.argv[1]).read());print('ok')`;
@@ -43,17 +39,6 @@ describe("SQLite DDL artifacts", () => {
 		]) {
 			expect(processedSql).toContain(`CREATE TABLE IF NOT EXISTS ${table}`);
 		}
-	});
-});
-
-describe("D-Bus introspection XML", () => {
-	it("exports Get, GetVisibleWindows and FocusChanged", () => {
-		expect(dbusXml).toContain(
-			'interface name="org.gnome.Shell.Extensions.FocusedWindow"',
-		);
-		expect(dbusXml).toMatch(/<method name="Get">/);
-		expect(dbusXml).toMatch(/<method name="GetVisibleWindows">/);
-		expect(dbusXml).toMatch(/<signal name="FocusChanged">/);
 	});
 });
 

@@ -2,8 +2,8 @@
 
 > Scope: canonical TypeScript domain contracts for TimeCraft
 > (`@timecraft/shared`, subsystem `06-Contracts`). Local sibling checkout
-> only — never published; consumed by `timecraft-desktop-linux`,
-> `timecraft-pwa`, and `timecraft-relay-server` via `workspace:*`.
+> only — never published; consumed by the TimeCraft client applications via
+> `workspace:*`.
 
 ## 1. Layout
 

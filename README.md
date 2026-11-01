@@ -2,8 +2,8 @@
 
 Canonical TypeScript domain contracts for the TimeCraft platform: Zod schemas
 for domain models, WebSocket envelopes, task-ledger and offline-sync
-contracts, authentication and pairing payloads, the D-Bus interface contract,
-and the shared SQLite DDL. Consumed as `@timecraft/shared`.
+contracts, authentication and pairing payloads, and the shared SQLite DDL.
+Consumed as `@timecraft/shared`.
 
 The package is **source-direct** (no build step) and intended for sibling
 checkouts inside the TimeCraft workspace; it is not published to a registry.
@@ -13,7 +13,7 @@ checkouts inside the TimeCraft workspace; it is not published to a registry.
 ```bash
 pnpm install      # workspace install
 pnpm typecheck    # strict tsc --noEmit
-pnpm test         # vitest suites (SQL/D-Bus artifact tests need python3)
+pnpm test         # vitest suites (SQL artifact tests need python3)
 ```
 
 ## Using the package
@@ -31,8 +31,6 @@ import { EnvelopeSchema, TASK_ENDPOINTS, todayLocalDate } from "@timecraft/share
 
 - [Component docs](./docs/README.md) — scope, consumer rules, and workflows
 - [API reference](./docs/api-reference.md) — exported schemas, types, and helpers
-- [D-Bus contract reference](./docs/dbus-reference.md) — the session-bus
-  interface shared with the GNOME Shell extension and the session tracker
 
 ## License
 
