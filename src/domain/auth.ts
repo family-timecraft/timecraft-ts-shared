@@ -56,7 +56,7 @@ export type LegacyWsAuthFrame = z.infer<typeof LegacyWsAuthFrameSchema>;
 /** 1. Desktop requests a computational challenge. */
 export const ChallengeRequestSchema = z.object({
 	clientVersion: z.string().min(1),
-	timestampUnixMs: z.number().int().nonnegative(),
+	timestampUnixMs: z.int().nonnegative(),
 });
 export type ChallengeRequest = z.infer<typeof ChallengeRequestSchema>;
 
@@ -65,11 +65,11 @@ export const ChallengeResponseSchema = z.object({
 	/** `base64url(salt || expiresAt || difficulty || HMAC)` — relay stores 0 bytes. */
 	challengeId: z.string().min(1),
 	powAlgo: z.literal("argon2id-v1"),
-	memoryKiB: z.number().int().positive(),
-	timeCost: z.number().int().positive(),
-	parallelism: z.number().int().positive(),
-	difficultyBits: z.number().int().nonnegative(),
-	expiresAtUnixMs: z.number().int().nonnegative(),
+	memoryKiB: z.int().positive(),
+	timeCost: z.int().positive(),
+	parallelism: z.int().positive(),
+	difficultyBits: z.int().nonnegative(),
+	expiresAtUnixMs: z.int().nonnegative(),
 });
 export type ChallengeResponse = z.infer<typeof ChallengeResponseSchema>;
 
@@ -79,7 +79,7 @@ const Hex32BytesSchema = z.string().regex(/^[0-9a-fA-F]{64}$/);
 /** 3. Solved challenge with Ed25519 + X25519 identities. */
 export const RegistrationPayloadSchema = z.object({
 	challengeId: z.string().min(1),
-	nonce: z.number().int().nonnegative(),
+	nonce: z.int().nonnegative(),
 	publicKey: Hex32BytesSchema,
 	/** `Base32(SHA256(publicKey)[0..16])`. */
 	familyId: z.string().min(1),
@@ -95,7 +95,7 @@ export type RegistrationPayload = z.infer<typeof RegistrationPayloadSchema>;
 export const RegistrationResponseSchema = z.object({
 	status: z.literal("created"),
 	familyId: z.string().min(1),
-	unclaimedExpiresAtUnixMs: z.number().int().nonnegative(),
+	unclaimedExpiresAtUnixMs: z.int().nonnegative(),
 	relayOrigin: z.string().min(1),
 });
 export type RegistrationResponse = z.infer<typeof RegistrationResponseSchema>;

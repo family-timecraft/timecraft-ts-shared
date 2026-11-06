@@ -17,7 +17,7 @@ import { DateStringSchema } from "./models.js";
  * from `requestId` correlation plus the `(date, dedup_key)` guard.
  */
 
-export const TaskTemplateIdSchema = z.string().uuid();
+export const TaskTemplateIdSchema = z.uuid();
 export type TaskTemplateId = z.infer<typeof TaskTemplateIdSchema>;
 
 /**
@@ -44,7 +44,7 @@ export const TaskStatusSchema = z.enum([
 export type TaskStatus = z.infer<typeof TaskStatusSchema>;
 
 /** Mon=0..Sun=6 weekday ledger. */
-export const RecurrenceDaySchema = z.number().int().min(0).max(6);
+export const RecurrenceDaySchema = z.int().min(0).max(6);
 export type RecurrenceDay = z.infer<typeof RecurrenceDaySchema>;
 
 /**
@@ -79,7 +79,7 @@ export type TaskTemplate = z.infer<typeof TaskTemplateSchema>;
  * Millisecond epoch instants; `null` when the event has not happened.
  */
 export const TaskInstanceSchema = z.object({
-	id: z.number().int().nonnegative(),
+	id: z.int().nonnegative(),
 	templateId: TaskTemplateIdSchema.nullable(),
 	date: DateStringSchema,
 	title: z.string().min(1),
@@ -87,8 +87,8 @@ export const TaskInstanceSchema = z.object({
 	rewardMinutes: z.number().nonnegative(),
 	rewardUnit: RewardUnitSchema,
 	requiresApproval: z.boolean(),
-	completedAt: z.number().int().nonnegative().nullable(),
-	approvedAt: z.number().int().nonnegative().nullable(),
+	completedAt: z.int().nonnegative().nullable(),
+	approvedAt: z.int().nonnegative().nullable(),
 	calculatedRewardMinutes: z.number().nonnegative().nullable(),
 	childComment: z.string().nullable(),
 });
@@ -101,7 +101,7 @@ export type TaskInstance = z.infer<typeof TaskInstanceSchema>;
  */
 export const ProjectedTaskSchema = z.object({
 	templateId: TaskTemplateIdSchema,
-	instanceId: z.number().int().nonnegative().nullable(),
+	instanceId: z.int().nonnegative().nullable(),
 	date: DateStringSchema,
 	title: z.string().min(1),
 	rewardMinutes: z.number().nonnegative(),
@@ -121,14 +121,14 @@ export type DayProjection = z.infer<typeof DayProjectionSchema>;
 /** Template with stale non-terminal instances (Regenerate visibility). */
 export const StaleTemplateSchema = z.object({
 	templateId: TaskTemplateIdSchema,
-	staleCount: z.number().int().nonnegative(),
+	staleCount: z.int().nonnegative(),
 });
 export type StaleTemplate = z.infer<typeof StaleTemplateSchema>;
 
 /** Outcome of a regeneration pass (terminal rows never rewritten). */
 export const RegenerateReportSchema = z.object({
 	templateId: TaskTemplateIdSchema,
-	updated: z.number().int().nonnegative(),
-	skipped: z.number().int().nonnegative(),
+	updated: z.int().nonnegative(),
+	skipped: z.int().nonnegative(),
 });
 export type RegenerateReport = z.infer<typeof RegenerateReportSchema>;

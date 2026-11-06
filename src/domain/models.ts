@@ -20,13 +20,13 @@ export type DateString = z.infer<typeof DateStringSchema>;
 /** One open interval (`startTimeUnixSec`..`endTimeUnixSec`) for one window on one monitor. */
 export const WindowSessionSchema = z.object({
 	id: z.string().min(1),
-	monitorIndex: z.number().int().min(0),
+	monitorIndex: z.int().min(0),
 	appName: z.string().min(1),
 	windowTitle: z.string(),
 	appClass: z.string(),
-	startTimeUnixSec: z.number().int().nonnegative(),
-	endTimeUnixSec: z.number().int().nonnegative(),
-	durationSeconds: z.number().int().nonnegative(),
+	startTimeUnixSec: z.int().nonnegative(),
+	endTimeUnixSec: z.int().nonnegative(),
+	durationSeconds: z.int().nonnegative(),
 	isActive: z.boolean(),
 	/** Lowercase tag; empty string when no rule matched. */
 	assignedTag: z.string(),
@@ -40,9 +40,9 @@ export type WindowSession = z.infer<typeof WindowSessionSchema>;
 /** Per-tag slice of a daily aggregate. Mirrors `daily_tag_limits` DDL. */
 export const TagUsageSliceSchema = z.object({
 	tag: z.string().min(1),
-	seconds: z.number().int().nonnegative(),
-	allowedMinutes: z.number().int().nonnegative().nullable().optional(),
-	bonusMinutes: z.number().int().optional(),
+	seconds: z.int().nonnegative(),
+	allowedMinutes: z.int().nonnegative().nullable().optional(),
+	bonusMinutes: z.int().optional(),
 });
 export type TagUsageSlice = z.infer<typeof TagUsageSliceSchema>;
 
@@ -55,8 +55,8 @@ export type TagUsageSlice = z.infer<typeof TagUsageSliceSchema>;
 export const DailyUsageSummarySchema = z.object({
 	date: DateStringSchema,
 	familyId: z.string().min(1),
-	totalActiveSeconds: z.number().int().nonnegative(),
-	totalSessions: z.number().int().nonnegative(),
+	totalActiveSeconds: z.int().nonnegative(),
+	totalSessions: z.int().nonnegative(),
 	tagBreakdown: z.array(TagUsageSliceSchema),
 });
 export type DailyUsageSummary = z.infer<typeof DailyUsageSummarySchema>;
@@ -72,10 +72,10 @@ export type DailyUsageSummary = z.infer<typeof DailyUsageSummarySchema>;
 
 export const CoinWalletSchema = z.object({
 	familyId: z.string().min(1),
-	balanceCoins: z.number().int().nonnegative(),
-	lifetimeEarned: z.number().int().nonnegative(),
-	lifetimeSpent: z.number().int().nonnegative(),
-	lastUpdatedUnixSec: z.number().int().nonnegative(),
+	balanceCoins: z.int().nonnegative(),
+	lifetimeEarned: z.int().nonnegative(),
+	lifetimeSpent: z.int().nonnegative(),
+	lastUpdatedUnixSec: z.int().nonnegative(),
 });
 export type CoinWallet = z.infer<typeof CoinWalletSchema>;
 
@@ -89,10 +89,10 @@ export const CoinLedgerEntrySchema = z.object({
 		"MANUAL_GRANT",
 	]),
 	/** Signed: grants positive, redemptions negative. Balance itself never goes negative. */
-	amount: z.number().int(),
-	balanceAfter: z.number().int().nonnegative(),
+	amount: z.int(),
+	balanceAfter: z.int().nonnegative(),
 	referenceId: z.string().min(1).optional(),
 	notes: z.string().optional(),
-	createdAtUnixSec: z.number().int().nonnegative(),
+	createdAtUnixSec: z.int().nonnegative(),
 });
 export type CoinLedgerEntry = z.infer<typeof CoinLedgerEntrySchema>;

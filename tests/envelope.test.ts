@@ -46,6 +46,17 @@ describe("OfflineBufferedOperation", () => {
 	it("accepts a valid op with opaque payload", () => {
 		expect(OfflineBufferedOperationSchema.safeParse(op).success).toBe(true);
 	});
+	it("accepts an op without the payload key (v4.4+ would reject it)", () => {
+		expect(
+			OfflineBufferedOperationSchema.safeParse({
+				cursor: 7,
+				idempotencyKey: "TC-1:child:todo/complete:req-1",
+				createdAtUnixMs: 1_760_000_000_000,
+				role: "child",
+				endpoint: "todo/complete",
+			}).success,
+		).toBe(true);
+	});
 	it("rejects desktop roles and negative cursors", () => {
 		expect(
 			OfflineBufferedOperationSchema.safeParse({ ...op, role: "desktop" })
@@ -108,6 +119,24 @@ describe("Envelope", () => {
 		for (const frame of frames) {
 			expect(EnvelopeSchema.safeParse(frame).success).toBe(true);
 		}
+	});
+	it("keeps v3 key-optional tolerance: request frames without params parse", () => {
+		// Wire contract (v4.4+ makes bare z.unknown() keys required): the
+		// relay's params-else-payload fallback documents producers that send
+		// `payload` but no `params`, so both shapes must stay accepted.
+		const paramsLess = {
+			type: "request",
+			requestId: "r1",
+			familyId: "F",
+			endpoint: "todo/list",
+		};
+		expect(EnvelopeSchema.safeParse(paramsLess).success).toBe(true);
+		expect(
+			EnvelopeSchema.safeParse({
+				...paramsLess,
+				payload: { date: "2026-10-09" },
+			}).success,
+		).toBe(true);
 	});
 	it("rejects unknown types, cross-tenant leaks of shape, and bad codes", () => {
 		expect(EnvelopeSchema.safeParse({ type: "ping" }).success).toBe(false);
