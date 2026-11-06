@@ -18,7 +18,7 @@ export const PushPayloadSchema = z.discriminatedUnion("event", [
 	z.object({
 		event: z.literal("data_version_changed"),
 		domain: z.enum(["usage", "todo", "bonus", "coins"]),
-		version: z.number().int().nonnegative(),
+		version: z.int().nonnegative(),
 	}),
 	z.object({
 		event: z.literal("active_window_changed"),
@@ -44,13 +44,15 @@ export type PushPayload = z.infer<typeof PushPayloadSchema>;
 // ---------------------------------------------------------------------------
 
 export const OfflineBufferedOperationSchema = z.object({
-	cursor: z.number().int().nonnegative(),
+	cursor: z.int().nonnegative(),
 	/** `${familyId}:${role}:${endpoint}:${requestId}` — replay returns the cached result. */
 	idempotencyKey: z.string().min(1),
-	createdAtUnixMs: z.number().int().nonnegative(),
+	createdAtUnixMs: z.int().nonnegative(),
 	role: z.enum(["parent", "child"]),
 	endpoint: z.string().min(1),
-	payload: z.unknown(),
+	// Same v4.4+ key-required change as `params` above: keep the v3
+	// key-optional semantics so forwarded/legacy ops without the key parse.
+	payload: z.unknown().optional(),
 });
 export type OfflineBufferedOperation = z.infer<
 	typeof OfflineBufferedOperationSchema
@@ -90,18 +92,18 @@ export const EnvelopeSchema = z.discriminatedUnion("type", [
 		type: z.literal("auth_ack"),
 		familyId: z.string().min(1),
 		role: ClientRoleSchema,
-		activePeers: z.number().int().nonnegative(),
+		activePeers: z.int().nonnegative(),
 	}),
 	// -- Heartbeat & latency keep-alive --
 	z.object({
 		type: z.literal("heartbeat"),
 		familyId: z.string().min(1),
-		timestampUnixMs: z.number().int(),
+		timestampUnixMs: z.int(),
 	}),
 	z.object({
 		type: z.literal("heartbeat_ack"),
 		familyId: z.string().min(1),
-		timestampUnixMs: z.number().int(),
+		timestampUnixMs: z.int(),
 	}),
 	// -- RPC request / response correlation (single-writer pattern) --
 	z.object({
@@ -109,7 +111,11 @@ export const EnvelopeSchema = z.discriminatedUnion("type", [
 		requestId: z.string().min(1),
 		familyId: z.string().min(1),
 		endpoint: z.string().min(1),
-		params: z.unknown(),
+		// v4.4+ makes bare `z.unknown()` keys required at parse time (v3 was
+		// key-optional). `.optional()` preserves the v3 wire contract: the
+		// relay's `params`-else-`payload` fallback (router.ts) documents
+		// producers that omit `params`, and PWA rpc.ts defaults it to `null`.
+		params: z.unknown().optional(),
 	}),
 	z.object({
 		type: z.literal("response"),
@@ -135,7 +141,7 @@ export const EnvelopeSchema = z.discriminatedUnion("type", [
 	z.object({
 		type: z.literal("sync_request"),
 		familyId: z.string().min(1),
-		lastCursor: z.number().int().nonnegative(),
+		lastCursor: z.int().nonnegative(),
 	}),
 	z.object({
 		type: z.literal("sync_response"),
@@ -146,7 +152,7 @@ export const EnvelopeSchema = z.discriminatedUnion("type", [
 	z.object({
 		type: z.literal("sync_ack"),
 		familyId: z.string().min(1),
-		cursors: z.array(z.number().int().nonnegative()),
+		cursors: z.array(z.int().nonnegative()),
 	}),
 	// -- System errors & quota evictions --
 	z.object({
