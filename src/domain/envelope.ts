@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { ClientRoleSchema, LegacyWsAuthFrameSchema } from "./auth.js";
+import { ClientRoleSchema, FamilyRoleSchema, LegacyWsAuthFrameSchema } from "./auth.js";
 
 /**
  * WebSocket framing and RPC envelopes.
@@ -48,7 +48,7 @@ export const OfflineBufferedOperationSchema = z.object({
 	/** `${familyId}:${role}:${endpoint}:${requestId}` — replay returns the cached result. */
 	idempotencyKey: z.string().min(1),
 	createdAtUnixMs: z.int().nonnegative(),
-	role: z.enum(["parent", "child"]),
+	role: FamilyRoleSchema,
 	endpoint: z.string().min(1),
 	// Same v4.4+ key-required change as `params` above: keep the v3
 	// key-optional semantics so forwarded/legacy ops without the key parse.
@@ -86,7 +86,7 @@ export const EnvelopeSchema = z.discriminatedUnion("type", [
 		type: z.literal("mobile_auth"),
 		familyId: z.string().min(1),
 		sessionToken: z.string().min(1),
-		role: z.enum(["parent", "child"]),
+		role: FamilyRoleSchema,
 	}),
 	z.object({
 		type: z.literal("auth_ack"),

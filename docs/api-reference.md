@@ -127,6 +127,7 @@ parent|child, endpoint, payload }`.
 | :--- | :--- |
 | `AuthModeSchema` / `AuthMode` | `legacy_token \| open_pow \| invite_only \| cloud_oauth_e2ee` (MVP = `legacy_token`) |
 | `ClientRoleSchema` / `ClientRole` | Device kind: `desktop \| parent \| child` |
+| `FamilyRoleSchema` / `FamilyRole` | Family-member role on pairing/`mobile_auth`: `parent \| child` |
 | `LegacyAuthPayloadSchema` / `LegacyAuthPayload` | Pre-shared token handshake payload |
 | `LegacyWsAuthFrameSchema` / `LegacyWsAuthFrame` | First WS frame (`type: "auth"`) |
 | `ChallengeRequestSchema` / `ChallengeRequest` | PoW step 1: `clientVersion, timestampUnixMs` |
