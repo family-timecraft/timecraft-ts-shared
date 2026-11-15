@@ -6,10 +6,11 @@
 export type DayProjection = { date: string, instances: Array<TaskInstance>, projected: Array<ProjectedTask>, };
 
 /**
- * In-memory projection of a not-yet-materialized task: what viewing a day
- * would generate, without writing any row. `instance_id` links the
- * already-materialized row when one exists, so the view can overlay real
- * rows over projections.
+ * A not-yet-materialized task: what viewing a day would generate,
+ * without writing any row.
+ *
+ * `instance_id` links the already-materialized row when one exists, so
+ * the view can overlay real rows over projections.
  */
 export type ProjectedTask = { templateId: string, instanceId: number | null, date: string, title: string, rewardMinutes: number, rewardUnit: RewardUnit, requiresApproval: boolean, };
 
