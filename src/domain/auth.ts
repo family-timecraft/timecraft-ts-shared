@@ -19,6 +19,13 @@ export type AuthMode = z.infer<typeof AuthModeSchema>;
 export const ClientRoleSchema = z.enum(["desktop", "parent", "child"]);
 export type ClientRole = z.infer<typeof ClientRoleSchema>;
 
+/**
+ * Family-member role carried on pairing requests, pairing responses, and
+ * `mobile_auth` frames — `ClientRole` minus the `desktop` device kind.
+ */
+export const FamilyRoleSchema = z.enum(["parent", "child"]);
+export type FamilyRole = z.infer<typeof FamilyRoleSchema>;
+
 // ---------------------------------------------------------------------------
 // Baseline: legacy static token
 // ---------------------------------------------------------------------------
@@ -129,7 +136,7 @@ export type PairingQrPayload = z.infer<typeof PairingQrPayloadSchema>;
 export const DevicePairingRequestSchema = z.object({
 	familyId: z.string().min(1),
 	otp: OtpSchema,
-	role: z.enum(["parent", "child"]),
+	role: FamilyRoleSchema,
 	/** Persistent client-side UUID. */
 	deviceId: z.string().min(1),
 	clientHandshakePayload: z.string().min(1).optional(),
@@ -142,7 +149,7 @@ export const DevicePairingResponseSchema = z.object({
 	/** 5-minute socket connection token. */
 	sessionToken: z.string().min(1),
 	familyId: z.string().min(1),
-	role: z.enum(["parent", "child"]),
+	role: FamilyRoleSchema,
 	/** 6-digit visual SAS check. */
 	confirmationSasCode: z.string().regex(/^\d{6}$/),
 });

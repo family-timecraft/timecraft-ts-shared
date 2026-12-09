@@ -71,6 +71,7 @@ export {
 export type {
 	AuthMode,
 	ClientRole,
+	FamilyRole,
 	LegacyAuthPayload,
 	LegacyWsAuthFrame,
 	ChallengeRequest,
@@ -86,6 +87,7 @@ export type {
 export {
 	AuthModeSchema,
 	ClientRoleSchema,
+	FamilyRoleSchema,
 	LegacyAuthPayloadSchema,
 	LegacyWsAuthFrameSchema,
 	ChallengeRequestSchema,
