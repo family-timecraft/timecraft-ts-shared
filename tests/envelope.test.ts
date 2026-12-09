@@ -120,6 +120,28 @@ describe("Envelope", () => {
 			expect(EnvelopeSchema.safeParse(frame).success).toBe(true);
 		}
 	});
+	it("accepts sync_ack nacked entries and rejects malformed ones", () => {
+		// XT-2b: the desktop acks terminal replay losers in the same frame;
+		// `nacked` is optional (older desktops omit it) but must be well
+		// formed when present.
+		const ok = {
+			type: "sync_ack",
+			familyId: "F",
+			cursors: [3, 4],
+			nacked: [{ cursor: 4, reason: "task_instance_not_found" }],
+		};
+		expect(EnvelopeSchema.safeParse(ok).success).toBe(true);
+		const emptyReason = {
+			...ok,
+			nacked: [{ cursor: 4, reason: "" }],
+		};
+		expect(EnvelopeSchema.safeParse(emptyReason).success).toBe(false);
+		const badCursor = {
+			...ok,
+			nacked: [{ cursor: -1, reason: "task_is_terminal" }],
+		};
+		expect(EnvelopeSchema.safeParse(badCursor).success).toBe(false);
+	});
 	it("keeps v3 key-optional tolerance: request frames without params parse", () => {
 		// Wire contract (v4.4+ makes bare z.unknown() keys required): the
 		// relay's params-else-payload fallback documents producers that send

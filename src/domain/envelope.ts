@@ -152,7 +152,24 @@ export const EnvelopeSchema = z.discriminatedUnion("type", [
 	z.object({
 		type: z.literal("sync_ack"),
 		familyId: z.string().min(1),
+		/** Every resolved cursor — applied, duplicate, or nacked. Removal is driven by this list. */
 		cursors: z.array(z.int().nonnegative()),
+		/**
+		 * The subset of `cursors` the desktop dropped as terminal losers
+		 * (REPLAY_DISCIPLINE: "the loser gets a nack + event"). Free-string
+		 * reasons, not `TaskNackReasonSchema`: the relay only reports them,
+		 * and a hard enum here would reject the whole ack — re-sticking the
+		 * buffer — if a desktop ever emits a reason this relay predates.
+		 * The desktop byte-gates its reasons against the shared vocabulary.
+		 */
+		nacked: z
+			.array(
+				z.object({
+					cursor: z.int().nonnegative(),
+					reason: z.string().min(1),
+				}),
+			)
+			.optional(),
 	}),
 	// -- System errors & quota evictions --
 	z.object({
