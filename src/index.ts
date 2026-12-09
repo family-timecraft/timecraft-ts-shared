@@ -81,6 +81,7 @@ export type {
 	RegistrationPayload,
 	RegistrationResponse,
 	PairingQrPayload,
+	DevicePairingMeta,
 	DevicePairingRequest,
 	DevicePairingResponse,
 	AuthResult,
@@ -97,6 +98,7 @@ export {
 	RegistrationPayloadSchema,
 	RegistrationResponseSchema,
 	PairingQrPayloadSchema,
+	DevicePairingMetaSchema,
 	DevicePairingRequestSchema,
 	DevicePairingResponseSchema,
 } from "./domain/auth.js";

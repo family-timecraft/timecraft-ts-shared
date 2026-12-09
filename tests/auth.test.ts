@@ -4,6 +4,7 @@ import {
 	ChallengeRequestSchema,
 	ChallengeResponseSchema,
 	ClientRoleSchema,
+	DevicePairingMetaSchema,
 	DevicePairingRequestSchema,
 	DevicePairingResponseSchema,
 	LegacyAuthPayloadSchema,
@@ -169,6 +170,49 @@ describe("Device pairing", () => {
 				confirmationSasCode: "12345",
 			}).success,
 		).toBe(false);
+	});
+	it("carries optional browser metadata and caps its size", () => {
+		// Older clients send no metadata at all — still a valid request.
+		expect(
+			DevicePairingRequestSchema.safeParse({
+				familyId: "TC-ABC",
+				otp: "ABCDEFGH",
+				role: "child",
+				deviceId: "dev-1",
+			}).success,
+		).toBe(true);
+
+		const withMeta = DevicePairingRequestSchema.safeParse({
+			familyId: "TC-ABC",
+			otp: "ABCDEFGH",
+			role: "child",
+			deviceId: "dev-1",
+			deviceMeta: {
+				userAgent: "Mozilla/5.0 (X11; Linux x86_64) Chrome/131.0",
+				browser: "Chrome 131",
+				os: "Linux",
+				platform: "Linux x86_64",
+			},
+		});
+		expect(withMeta.success).toBe(true);
+		if (withMeta.success) {
+			expect(withMeta.data.deviceMeta?.browser).toBe("Chrome 131");
+		}
+
+		// Every field is optional, but a present one must be a bounded
+		// string: this flows from an anonymous POST into a stored row.
+		expect(
+			DevicePairingMetaSchema.safeParse({ browser: "" }).success,
+		).toBe(false);
+		expect(
+			DevicePairingMetaSchema.safeParse({ browser: "x".repeat(65) })
+				.success,
+		).toBe(false);
+		expect(
+			DevicePairingMetaSchema.safeParse({ userAgent: "y".repeat(513) })
+				.success,
+		).toBe(false);
+		expect(DevicePairingMetaSchema.safeParse({}).success).toBe(true);
 	});
 	it("accepts a Version 1 QR carrying the VAPID application-server key", () => {
 		const parsed = PairingQrPayloadSchema.safeParse({

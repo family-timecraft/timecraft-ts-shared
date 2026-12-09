@@ -133,6 +133,28 @@ export const PairingQrPayloadSchema = z.object({
 });
 export type PairingQrPayload = z.infer<typeof PairingQrPayloadSchema>;
 
+/**
+ * What the client says about the browser it is pairing from, attached to
+ * the pairing request so the desktop can name the device that just
+ * joined ("Device joined: Chrome 131 on Linux · parent").
+ *
+ * Display-only: nothing here is authenticated or consulted for an access
+ * decision — the OTP and the session token are. Every field is optional
+ * (older clients send none) and length-capped, because this flows straight
+ * from an anonymous POST into a toast and a stored device row.
+ */
+export const DevicePairingMetaSchema = z.object({
+	/** Raw `navigator.userAgent` — the source the derived fields come from. */
+	userAgent: z.string().min(1).max(512).optional(),
+	/** Parsed family + major version, e.g. `Chrome 131`. */
+	browser: z.string().min(1).max(64).optional(),
+	/** Parsed OS, e.g. `Linux`, `Android 15`, `macOS 14.5`. */
+	os: z.string().min(1).max(64).optional(),
+	/** `navigator.platform` hint (device class), e.g. `Linux x86_64`. */
+	platform: z.string().min(1).max(64).optional(),
+});
+export type DevicePairingMeta = z.infer<typeof DevicePairingMetaSchema>;
+
 export const DevicePairingRequestSchema = z.object({
 	familyId: z.string().min(1),
 	otp: OtpSchema,
@@ -140,6 +162,8 @@ export const DevicePairingRequestSchema = z.object({
 	/** Persistent client-side UUID. */
 	deviceId: z.string().min(1),
 	clientHandshakePayload: z.string().min(1).optional(),
+	/** Browser metadata for the desktop's "device joined" notice. */
+	deviceMeta: DevicePairingMetaSchema.optional(),
 });
 export type DevicePairingRequest = z.infer<typeof DevicePairingRequestSchema>;
 
