@@ -138,6 +138,46 @@ export const TASK_ENDPOINTS: TaskEndpointCapability[] = [
 /** Replay discipline: cursor order decides; the loser gets a nack + event. */
 export const REPLAY_DISCIPLINE = "first-writer-wins" as const;
 
+/**
+ * Endpoint classes for the **mobile RPC surface** — exactly the endpoints a
+ * phone may call over `/ws` (the desktop's `mobile_rpc.rs::dispatch` arms
+ * and the PWA's `FAMILY_ENDPOINTS`).
+ *
+ * One table, three consumers, so the sides cannot drift:
+ *
+ * - the **relay** buffers only `readOnly: false` entries while the desktop
+ *   is offline; reads and unknown endpoints are answered immediately and
+ *   never stored (nothing to reconcile);
+ * - the **desktop sync applier** applies `readOnly: false` entries and
+ *   acks `readOnly: true` ones without an effect, so the cursor advances
+ *   and the offline buffer drains;
+ * - a Rust byte-gate (`sync_read_only_set_matches_shared`) pins the
+ *   desktop's read-only set to the `readOnly: true` entries here.
+ *
+ * Task entries are literals rather than derived from `TASK_ENDPOINTS` so
+ * both sides can grep them; `tests/task-sync.test.ts` asserts they still
+ * agree with the registry.
+ */
+export const MOBILE_RPC_ENDPOINTS = [
+	{ endpoint: "project_day", readOnly: true },
+	{ endpoint: "get_usage_summary", readOnly: true },
+	{ endpoint: "get_wallet", readOnly: true },
+	{ endpoint: "complete_task_instance", readOnly: false },
+	{ endpoint: "approve_task_instance", readOnly: false },
+	{ endpoint: "reject_task_instance", readOnly: false },
+	{ endpoint: "grant_bonus_minutes", readOnly: false },
+] as const;
+
+/**
+ * `true` → write (bufferable/replayable), `false` → read (never stored),
+ * `null` → endpoint outside the mobile surface (also never stored: an
+ * unknown name could never be replayed).
+ */
+export function mobileEndpointReadOnly(endpoint: string): boolean | null {
+	const entry = MOBILE_RPC_ENDPOINTS.find((e) => e.endpoint === endpoint);
+	return entry ? entry.readOnly : null;
+}
+
 /** Machine-readable rejection reasons for nacked task operations. */
 export const TaskNackReasonSchema = z.enum([
 	"task_not_pending_approval",

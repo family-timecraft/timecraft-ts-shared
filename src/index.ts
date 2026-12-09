@@ -52,6 +52,8 @@ export {
 	TaskCommandSchema,
 	TaskEndpointCapabilitySchema,
 	TASK_ENDPOINTS,
+	MOBILE_RPC_ENDPOINTS,
+	mobileEndpointReadOnly,
 	REPLAY_DISCIPLINE,
 	TaskNackReasonSchema,
 	TASK_TIME_MODEL,

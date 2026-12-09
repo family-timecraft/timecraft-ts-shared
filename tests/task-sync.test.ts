@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+	MOBILE_RPC_ENDPOINTS,
 	REPLAY_DISCIPLINE,
 	TASK_ENDPOINTS,
 	TASK_TIME_MODEL,
@@ -7,6 +8,7 @@ import {
 	TaskEndpointCapabilitySchema,
 	TaskNackReasonSchema,
 	TaskRoleSchema,
+	mobileEndpointReadOnly,
 	type TaskCommand,
 } from "../src/domain/task-sync.js";
 
@@ -114,5 +116,45 @@ describe("replay and time rules", () => {
 	});
 	it("freezes child-tz evaluation", () => {
 		expect(TASK_TIME_MODEL).toBe("child-tz-evaluation");
+	});
+});
+
+describe("MOBILE_RPC_ENDPOINTS", () => {
+	/** The mobile dispatch surface (desktop `mobile_rpc.rs` arms). */
+	const MOBILE_SURFACE = [
+		"approve_task_instance",
+		"complete_task_instance",
+		"get_usage_summary",
+		"get_wallet",
+		"grant_bonus_minutes",
+		"project_day",
+		"reject_task_instance",
+	];
+
+	it("covers the mobile dispatch surface exactly", () => {
+		expect(MOBILE_RPC_ENDPOINTS.map((e) => e.endpoint).sort()).toEqual(
+			MOBILE_SURFACE,
+		);
+	});
+
+	it("agrees with the task registry on every task entry", () => {
+		let compared = 0;
+		for (const entry of MOBILE_RPC_ENDPOINTS) {
+			const cap = TASK_ENDPOINTS.find((t) => t.endpoint === entry.endpoint);
+			if (!cap) continue; // family endpoints are not task commands
+			compared += 1;
+			expect(entry.readOnly).toBe(cap.readOnly);
+		}
+		expect(compared).toBe(4); // project_day + the three task writes
+	});
+
+	it("splits reads from writes for the relay/applier decision", () => {
+		expect(mobileEndpointReadOnly("get_usage_summary")).toBe(true);
+		expect(mobileEndpointReadOnly("project_day")).toBe(true);
+		expect(mobileEndpointReadOnly("approve_task_instance")).toBe(false);
+		expect(mobileEndpointReadOnly("grant_bonus_minutes")).toBe(false);
+		// Unknown names must never be buffered: they could never replay.
+		expect(mobileEndpointReadOnly("emergency_pause")).toBeNull();
+		expect(mobileEndpointReadOnly("no_such_endpoint")).toBeNull();
 	});
 });
