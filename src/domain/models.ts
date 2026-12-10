@@ -37,12 +37,23 @@ export type WindowSession = z.infer<typeof WindowSessionSchema>;
 // Daily usage aggregation
 // ---------------------------------------------------------------------------
 
-/** Per-tag slice of a daily aggregate. Mirrors `daily_tag_limits` DDL. */
+/**
+ * Per-tag slice of a daily aggregate. Mirrors `daily_tag_limits` DDL.
+ *
+ * `allowedMinutes` is the tag's configured base limit for `period` (the
+ * desktop never serializes `null` — absent means "no limit"), and
+ * `bonusMinutes` rides separately from the day's bonus ledger, so the
+ * consumer adds them for a "time left" figure. `period` is the limit's
+ * window (`today` | `week` | `month` | `all`): only `today` can be
+ * compared against this slice's daily `seconds`, anything else is a
+ * display-only allowance.
+ */
 export const TagUsageSliceSchema = z.object({
 	tag: z.string().min(1),
 	seconds: z.int().nonnegative(),
-	allowedMinutes: z.int().nonnegative().nullable().optional(),
+	allowedMinutes: z.int().nonnegative().optional(),
 	bonusMinutes: z.int().optional(),
+	period: z.string().min(1).optional(),
 });
 export type TagUsageSlice = z.infer<typeof TagUsageSliceSchema>;
 

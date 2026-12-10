@@ -50,11 +50,26 @@ describe("DailyUsageSummary", () => {
 		totalSessions: 42,
 		tagBreakdown: [
 			{ tag: "games", seconds: 3600, allowedMinutes: 60, bonusMinutes: 15 },
-			{ tag: "learning", seconds: 3600, allowedMinutes: null },
+			{ tag: "learning", seconds: 3600 },
+			{ tag: "social", seconds: 900, allowedMinutes: 45, period: "week" },
 		],
 	};
-	it("accepts a valid summary with nullable limits", () => {
+	it("accepts a valid summary; absent limit means unlimited", () => {
 		expect(DailyUsageSummarySchema.safeParse(summary).success).toBe(true);
+		const unlimited = DailyUsageSummarySchema.parse(summary).tagBreakdown[1];
+		expect(unlimited.allowedMinutes).toBeUndefined();
+	});
+	it("keeps a non-daily limit period alongside its allowance", () => {
+		const weekly = DailyUsageSummarySchema.parse(summary).tagBreakdown[2];
+		expect(weekly.allowedMinutes).toBe(45);
+		expect(weekly.period).toBe("week");
+	});
+	it("rejects a null limit (the desktop never serializes null)", () => {
+		const withNull = {
+			...summary,
+			tagBreakdown: [{ tag: "games", seconds: 60, allowedMinutes: null }],
+		};
+		expect(DailyUsageSummarySchema.safeParse(withNull).success).toBe(false);
 	});
 	it("rejects malformed dates and negative totals", () => {
 		expect(

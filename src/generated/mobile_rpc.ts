@@ -22,7 +22,11 @@ export type DailyUsageSummary = { date: string, familyId: string, totalActiveSec
  *
  * Wire shape: shared `TagUsageSlice` (`timecraft-ts-shared/src/domain/
  * models.ts`). `bonusMinutes` is omitted when the day's bonus ledger has
- * no grant for the tag (shared declares it optional).
+ * no grant for the tag (shared declares it optional); `allowedMinutes` +
+ * `period` are omitted when no `tag_time_limit` group covers the tag, so
+ * an unlimited tag stays unlimited on the phone. `allowedMinutes` is the
+ * group's **base** limit — the bonus rides separately in `bonusMinutes`,
+ * so the consumer adds the two exactly once.
  */
 export type TagUsageSlice = { tag: string, seconds: number, 
 /**
@@ -30,4 +34,16 @@ export type TagUsageSlice = { tag: string, seconds: number,
  * (`skip_serializing_if`), so ts-rs must emit it optional — shared's
  * `bonusMinutes` is `z.number().int().optional()`.
  */
-bonusMinutes?: number, };
+bonusMinutes?: number, 
+/**
+ * Configured base limit for `period`, when a limit group covers the
+ * tag (`skip_serializing_if` keeps unlimited tags field-free, which
+ * shared's `allowedMinutes` optional reads as "No limit").
+ */
+allowedMinutes?: number, 
+/**
+ * The limit's window: `today` | `week` | `month` | `all`. Only a
+ * `today` limit can be counted down against this slice's daily
+ * seconds; anything else is display-only on the phone.
+ */
+period?: string, };
