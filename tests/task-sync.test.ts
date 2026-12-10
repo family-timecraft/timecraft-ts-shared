@@ -124,6 +124,7 @@ describe("MOBILE_RPC_ENDPOINTS", () => {
 	const MOBILE_SURFACE = [
 		"approve_task_instance",
 		"complete_task_instance",
+		"get_tag_allowances",
 		"get_usage_summary",
 		"get_wallet",
 		"grant_bonus_minutes",

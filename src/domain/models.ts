@@ -72,6 +72,16 @@ export const DailyUsageSummarySchema = z.object({
 });
 export type DailyUsageSummary = z.infer<typeof DailyUsageSummarySchema>;
 
+/**
+ * Wire shape of the mobile `get_tag_allowances` response: the desktop's
+ * configured tags in group order, deduped (first group wins). Empty while
+ * the tag_time_limit plugin is off — a bonus picker then offers only its
+ * global option — and a grant to a tag outside this list is rejected with
+ * `unknown_tag`.
+ */
+export const TagListSchema = z.array(z.string());
+export type TagList = z.infer<typeof TagListSchema>;
+
 // ---------------------------------------------------------------------------
 // Gamification: coin economy
 //

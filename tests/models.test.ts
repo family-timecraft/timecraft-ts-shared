@@ -3,6 +3,7 @@ import {
 	CoinLedgerEntrySchema,
 	CoinWalletSchema,
 	DailyUsageSummarySchema,
+	TagListSchema,
 	WindowSessionSchema,
 } from "../src/domain/models.js";
 
@@ -80,6 +81,18 @@ describe("DailyUsageSummary", () => {
 			DailyUsageSummarySchema.safeParse({ ...summary, totalActiveSeconds: -5 })
 				.success,
 		).toBe(false);
+	});
+});
+
+describe("TagList", () => {
+	it("accepts the configured tag list, including empty", () => {
+		expect(TagListSchema.safeParse(["games", "study"]).success).toBe(true);
+		expect(TagListSchema.parse([])).toEqual([]);
+	});
+
+	it("rejects non-string entries and wrapped shapes", () => {
+		expect(TagListSchema.safeParse(["games", 42]).success).toBe(false);
+		expect(TagListSchema.safeParse({ tags: ["games"] }).success).toBe(false);
 	});
 });
 

@@ -4,6 +4,7 @@ export type {
 	WindowSession,
 	TagUsageSlice,
 	DailyUsageSummary,
+	TagList,
 	CoinWallet,
 	CoinLedgerEntry,
 } from "./domain/models.js";
@@ -12,6 +13,7 @@ export {
 	WindowSessionSchema,
 	TagUsageSliceSchema,
 	DailyUsageSummarySchema,
+	TagListSchema,
 	CoinWalletSchema,
 	CoinLedgerEntrySchema,
 } from "./domain/models.js";

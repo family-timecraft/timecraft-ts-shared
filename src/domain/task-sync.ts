@@ -162,6 +162,7 @@ export const MOBILE_RPC_ENDPOINTS = [
 	{ endpoint: "project_day", readOnly: true },
 	{ endpoint: "get_usage_summary", readOnly: true },
 	{ endpoint: "get_wallet", readOnly: true },
+	{ endpoint: "get_tag_allowances", readOnly: true },
 	{ endpoint: "complete_task_instance", readOnly: false },
 	{ endpoint: "approve_task_instance", readOnly: false },
 	{ endpoint: "reject_task_instance", readOnly: false },
