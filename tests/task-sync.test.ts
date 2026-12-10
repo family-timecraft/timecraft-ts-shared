@@ -1,15 +1,15 @@
 import { describe, expect, it } from "vitest";
 import {
 	MOBILE_RPC_ENDPOINTS,
+	mobileEndpointReadOnly,
 	REPLAY_DISCIPLINE,
 	TASK_ENDPOINTS,
 	TASK_TIME_MODEL,
+	type TaskCommand,
 	TaskCommandSchema,
 	TaskEndpointCapabilitySchema,
 	TaskNackReasonSchema,
 	TaskRoleSchema,
-	mobileEndpointReadOnly,
-	type TaskCommand,
 } from "../src/domain/task-sync.js";
 
 function capability(endpoint: TaskCommand) {
@@ -46,9 +46,7 @@ describe("TaskCommand", () => {
 		expect(new Set(names).size).toBe(names.length);
 		expect(names).toHaveLength(13);
 		for (const entry of TASK_ENDPOINTS) {
-			expect(TaskEndpointCapabilitySchema.safeParse(entry).success).toBe(
-				true,
-			);
+			expect(TaskEndpointCapabilitySchema.safeParse(entry).success).toBe(true);
 		}
 	});
 });
@@ -128,6 +126,7 @@ describe("MOBILE_RPC_ENDPOINTS", () => {
 		"get_usage_summary",
 		"get_wallet",
 		"grant_bonus_minutes",
+		"grant_coins",
 		"project_day",
 		"reject_task_instance",
 	];
@@ -154,6 +153,7 @@ describe("MOBILE_RPC_ENDPOINTS", () => {
 		expect(mobileEndpointReadOnly("project_day")).toBe(true);
 		expect(mobileEndpointReadOnly("approve_task_instance")).toBe(false);
 		expect(mobileEndpointReadOnly("grant_bonus_minutes")).toBe(false);
+		expect(mobileEndpointReadOnly("grant_coins")).toBe(false);
 		// Unknown names must never be buffered: they could never replay.
 		expect(mobileEndpointReadOnly("emergency_pause")).toBeNull();
 		expect(mobileEndpointReadOnly("no_such_endpoint")).toBeNull();
