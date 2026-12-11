@@ -59,9 +59,10 @@ export type TaskEndpointCapability = z.infer<
  * vocabulary (13 commands). The mobile RPC surface
  * (`timecraft-desktop-linux/src-tauri/src/mobile_rpc.rs` `dispatch`) is a
  * subset — 4 task commands (`project_day`, `complete_task_instance`,
- * `approve_task_instance`, `reject_task_instance`) plus 4 family endpoints
- * (`get_usage_summary`, `get_wallet`, `grant_bonus_minutes`,
- * `emergency_pause`) that live in the PWA's `FAMILY_ENDPOINTS`, not here.
+ * `approve_task_instance`, `reject_task_instance`) plus the family endpoints
+ * (`get_usage_summary`, `get_wallet`, `get_tag_allowances`,
+ * `grant_bonus_minutes`, `grant_coins`, …) that live in the PWA's
+ * `FAMILY_ENDPOINTS`, not here.
  * Parity between the two mobile lists is byte-gated by
  * `mobile_dispatch_matches_pwa_family_endpoints` in `mobile_rpc.rs`; the
  * PWA gates its task subset against this registry at type level
@@ -167,6 +168,7 @@ export const MOBILE_RPC_ENDPOINTS = [
 	{ endpoint: "approve_task_instance", readOnly: false },
 	{ endpoint: "reject_task_instance", readOnly: false },
 	{ endpoint: "grant_bonus_minutes", readOnly: false },
+	{ endpoint: "grant_coins", readOnly: false },
 ] as const;
 
 /**
