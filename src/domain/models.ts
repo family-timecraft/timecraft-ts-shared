@@ -97,6 +97,9 @@ export const CoinWalletSchema = z.object({
 	lifetimeEarned: z.int().nonnegative(),
 	lifetimeSpent: z.int().nonnegative(),
 	lastUpdatedUnixSec: z.int().nonnegative(),
+	/** Minutes one coin buys at the current rate — the phone renders a
+	 * coin-task reward in coins through this figure. */
+	minutesPerCoin: z.number().positive(),
 });
 export type CoinWallet = z.infer<typeof CoinWalletSchema>;
 

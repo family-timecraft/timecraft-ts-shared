@@ -5,9 +5,16 @@
  *
  * Wire shape: shared `CoinWallet` (family-scoped). Distinct from the
  * desktop's per-child `ChildCoinWallet` (`bonus.rs`) — the two are
- * different entities and no longer share a type name.
+ * different entities and no longer share a type name. The exchange
+ * rate rides along so a phone can speak a coin-task reward in coins:
+ * the setting is global and the wallet is the one response every
+ * refresh already carries.
  */
-export type CoinWallet = { familyId: string, balanceCoins: number, lifetimeEarned: number, lifetimeSpent: number, lastUpdatedUnixSec: number, };
+export type CoinWallet = { familyId: string, balanceCoins: number, lifetimeEarned: number, lifetimeSpent: number, lastUpdatedUnixSec: number, 
+/**
+ * Minutes one coin buys at the current rate (backend default: 5).
+ */
+minutesPerCoin: number, };
 
 /**
  * Daily usage roll-up answering `get_usage_summary`.
