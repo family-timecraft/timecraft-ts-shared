@@ -94,6 +94,19 @@ export const EnvelopeSchema = z.discriminatedUnion("type", [
 		role: ClientRoleSchema,
 		activePeers: z.int().nonnegative(),
 	}),
+	z.object({
+		/**
+		 * Relay → client room-presence snapshot, pushed to every socket in
+		 * the room whenever membership changes (a desktop or mobile joins
+		 * or leaves) and once to each client right after its `auth_ack`.
+		 * `mobileCount` counts connected mobile clients only — the desktop
+		 * is reported separately through `desktopPresent`.
+		 */
+		type: z.literal("presence"),
+		familyId: z.string().min(1),
+		desktopPresent: z.boolean(),
+		mobileCount: z.int().nonnegative(),
+	}),
 	// -- Heartbeat & latency keep-alive --
 	z.object({
 		type: z.literal("heartbeat"),

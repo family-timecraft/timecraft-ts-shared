@@ -84,6 +84,12 @@ describe("Envelope", () => {
 			{ type: "ws_ready", familyId: "F", role: "child", serverTime: 1 },
 			{ type: "mobile_auth", familyId: "F", sessionToken: "st", role: "child" },
 			{ type: "auth_ack", familyId: "F", role: "parent", activePeers: 2 },
+			{
+				type: "presence",
+				familyId: "F",
+				desktopPresent: true,
+				mobileCount: 2,
+			},
 			{ type: "heartbeat", familyId: "F", timestampUnixMs: 1 },
 			{ type: "heartbeat_ack", familyId: "F", timestampUnixMs: 1 },
 			{
@@ -176,5 +182,21 @@ describe("Envelope", () => {
 			EnvelopeSchema.safeParse({ type: "error", code: "boom", message: "x" })
 				.success,
 		).toBe(false);
+	});
+	it("validates presence snapshots: booleans and counts only", () => {
+		const ok = {
+			type: "presence",
+			familyId: "F",
+			desktopPresent: false,
+			mobileCount: 0,
+		};
+		expect(EnvelopeSchema.safeParse(ok).success).toBe(true);
+		expect(
+			EnvelopeSchema.safeParse({ ...ok, desktopPresent: "yes" }).success,
+		).toBe(false);
+		expect(EnvelopeSchema.safeParse({ ...ok, mobileCount: -1 }).success).toBe(
+			false,
+		);
+		expect(EnvelopeSchema.safeParse({ type: "presence" }).success).toBe(false);
 	});
 });
