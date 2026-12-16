@@ -1,5 +1,10 @@
 import { z } from "zod";
-import { ClientRoleSchema, FamilyRoleSchema, LegacyWsAuthFrameSchema } from "./auth.js";
+import {
+	ClientRoleSchema,
+	DevicePairingMetaSchema,
+	FamilyRoleSchema,
+	LegacyWsAuthFrameSchema,
+} from "./auth.js";
 
 /**
  * WebSocket framing and RPC envelopes.
@@ -57,6 +62,57 @@ export const OfflineBufferedOperationSchema = z.object({
 export type OfflineBufferedOperation = z.infer<
 	typeof OfflineBufferedOperationSchema
 >;
+
+// ---------------------------------------------------------------------------
+// Device snapshot reconciliation (desktop is the single writer)
+// ---------------------------------------------------------------------------
+
+/** One paired device as the desktop asserts it on relay reconnect. */
+export const DeviceAssertEntrySchema = z.object({
+	deviceId: z.string().min(1),
+	role: FamilyRoleSchema,
+	/** When the device consumed its pairing OTP (bumped by a re-pair). */
+	pairedAtUnixMs: z.int().nonnegative(),
+	/** Browser metadata the client reported at pairing time. */
+	meta: DevicePairingMetaSchema.optional(),
+});
+export type DeviceAssertEntry = z.infer<typeof DeviceAssertEntrySchema>;
+
+/**
+ * A revocation tombstone: monotonic (once revoked, always revoked — a
+ * device comes back only through a fresh pairing). Either side may create
+ * one; `initiator` records which, and `auditId` correlates the desktop and
+ * relay audit lines for the same action.
+ */
+export const DeviceRevocationSchema = z.object({
+	deviceId: z.string().min(1),
+	/** Why the device was recalled (free string; the UI renders it). */
+	reason: z.string().min(1),
+	initiator: z.enum(["desktop", "relay"]),
+	revokedAtUnixMs: z.int().nonnegative(),
+	auditId: z.string().min(1),
+});
+export type DeviceRevocation = z.infer<typeof DeviceRevocationSchema>;
+
+/** Relay → desktop per-device audit event (connect/auth/pair/revoke). */
+export const DeviceEventSchema = z.object({
+	type: z.literal("device_event"),
+	familyId: z.string().min(1),
+	event: z.enum([
+		"device.connected",
+		"device.disconnected",
+		"device.auth_failed",
+		"device.paired",
+		"device.revoked",
+	]),
+	deviceId: z.string().min(1).optional(),
+	outcome: z.enum(["success", "failure"]),
+	reason: z.string().min(1),
+	initiator: z.enum(["desktop", "mobile", "relay", "system"]),
+	auditId: z.string().min(1),
+	tsUnixMs: z.int().nonnegative(),
+});
+export type DeviceEvent = z.infer<typeof DeviceEventSchema>;
 
 // ---------------------------------------------------------------------------
 // Envelope union
@@ -184,6 +240,34 @@ export const EnvelopeSchema = z.discriminatedUnion("type", [
 			)
 			.optional(),
 	}),
+	// -- Device snapshot reconciliation (desktop = single writer) --
+	z.object({
+		/**
+		 * Desktop → relay after every reconnect: the authoritative paired-
+		 * device list plus the revocation tombstones the desktop knows.
+		 * The relay adopts the list (the desktop is the main node), applies
+		 * every tombstone, and answers with `device_assert_ack` carrying the
+		 * tombstones the desktop is still missing (revocations executed
+		 * while the desktop was offline).
+		 */
+		type: z.literal("device_assert"),
+		familyId: z.string().min(1),
+		/** Monotonic revision of the desktop's device state. */
+		revision: z.int().nonnegative(),
+		devices: z.array(DeviceAssertEntrySchema),
+		revocations: z.array(DeviceRevocationSchema),
+		/** Correlates the relay audit line with the desktop's. */
+		auditId: z.string().min(1),
+	}),
+	z.object({
+		/** Relay → desktop answer to `device_assert` (see above). */
+		type: z.literal("device_assert_ack"),
+		familyId: z.string().min(1),
+		revision: z.int().nonnegative(),
+		/** Tombstones the desktop must adopt (relay-side revocations). */
+		revocations: z.array(DeviceRevocationSchema),
+	}),
+	DeviceEventSchema,
 	// -- System errors & quota evictions --
 	z.object({
 		type: z.literal("error"),

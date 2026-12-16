@@ -110,6 +110,8 @@ relay-boundary frame, discriminated on `type`:
 | `event` | `PushPayload` |
 | `e2ee_envelope` | `ciphertextBase64, recipientRole?` (opaque Noise IK blob) |
 | `sync_request` / `sync_response` / `sync_ack` | Offline buffer drain (`lastCursor`, `ops[]`/`hasMore`, `cursors[]`) |
+| `device_assert` / `device_assert_ack` | Device snapshot reconciliation on reconnect (`revision`, `devices[]`, `revocations[]`; the ack returns tombstones the desktop is missing) |
+| `device_event` | Relay → desktop per-device audit event (`event`, `outcome`, `reason`, `initiator`, `auditId`) |
 | `error` | `code (quota_exceeded \| buffer_exhausted \| auth_timeout \| rate_limited \| invalid_auth), message, retryAfterSeconds?` |
 
 `PushPayloadSchema` / `PushPayload` is discriminated on `event`:
@@ -120,6 +122,12 @@ remainingMinutes`), `limit_enforced` (`tag, action: freeze|close|lock`).
 `OfflineBufferedOperationSchema` / `OfflineBufferedOperation`: `{ cursor,
 idempotencyKey (familyId:role:endpoint:requestId), createdAtUnixMs, role:
 parent|child, endpoint, payload }`.
+
+`DeviceAssertEntrySchema` / `DeviceAssertEntry`: `{ deviceId, role:
+parent|child, pairedAtUnixMs, meta? }`. `DeviceRevocationSchema` /
+`DeviceRevocation`: monotonic tombstone `{ deviceId, reason, initiator:
+desktop|relay, revokedAtUnixMs, auditId }` — a revoked device returns only
+through a fresh pairing.
 
 ## `src/domain/auth.ts` — authentication and pairing
 
