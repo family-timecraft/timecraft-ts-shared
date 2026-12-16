@@ -19,27 +19,48 @@ import {
 // Push broadcasts (desktop -> mobile sessions)
 // ---------------------------------------------------------------------------
 
+/**
+ * Notification copy composed by the desktop — the single source of
+ * message text (the desktop is the single writer). Clients render it
+ * verbatim and keep their own table only as the fallback for frames
+ * that predate it (older desktops, a manual `emit_family_event`).
+ *
+ * Nested rather than flat `title`/`body`/`tag` fields because three
+ * variants already carry a `tag` that means the *group name*, not the
+ * notification's coalescing tag.
+ */
+export const PushCopySchema = z.object({
+	title: z.string(),
+	body: z.string(),
+	tag: z.string(),
+});
+export type PushCopy = z.infer<typeof PushCopySchema>;
+
 export const PushPayloadSchema = z.discriminatedUnion("event", [
 	z.object({
 		event: z.literal("data_version_changed"),
 		domain: z.enum(["usage", "todo", "bonus", "coins"]),
 		version: z.int().nonnegative(),
+		copy: PushCopySchema.optional(),
 	}),
 	z.object({
 		event: z.literal("active_window_changed"),
 		appName: z.string(),
 		windowTitle: z.string(),
 		tag: z.string(),
+		copy: PushCopySchema.optional(),
 	}),
 	z.object({
 		event: z.literal("limit_warning"),
 		tag: z.string(),
 		remainingMinutes: z.number(),
+		copy: PushCopySchema.optional(),
 	}),
 	z.object({
 		event: z.literal("limit_enforced"),
 		tag: z.string(),
 		action: z.enum(["freeze", "close", "lock"]),
+		copy: PushCopySchema.optional(),
 	}),
 ]);
 export type PushPayload = z.infer<typeof PushPayloadSchema>;
