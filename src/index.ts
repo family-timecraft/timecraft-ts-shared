@@ -64,11 +64,17 @@ export {
 export type {
 	PushPayload,
 	OfflineBufferedOperation,
+	DeviceAssertEntry,
+	DeviceRevocation,
+	DeviceEvent,
 	Envelope,
 } from "./domain/envelope.js";
 export {
 	PushPayloadSchema,
 	OfflineBufferedOperationSchema,
+	DeviceAssertEntrySchema,
+	DeviceRevocationSchema,
+	DeviceEventSchema,
 	EnvelopeSchema,
 } from "./domain/envelope.js";
 
