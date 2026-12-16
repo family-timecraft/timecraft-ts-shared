@@ -199,4 +199,172 @@ describe("Envelope", () => {
 		);
 		expect(EnvelopeSchema.safeParse({ type: "presence" }).success).toBe(false);
 	});
+
+	it("accepts a desktop device_assert with entries, meta, and tombstones", () => {
+		const frame = {
+			type: "device_assert",
+			familyId: "F",
+			revision: 5,
+			devices: [
+				{ deviceId: "dev-a", role: "child", pairedAtUnixMs: 1_000 },
+				{
+					deviceId: "dev-b",
+					role: "parent",
+					pairedAtUnixMs: 2_000,
+					meta: { browser: "Chrome 131", os: "Linux" },
+				},
+			],
+			revocations: [
+				{
+					deviceId: "dev-old",
+					reason: "stolen",
+					initiator: "relay",
+					revokedAtUnixMs: 900,
+					auditId: "a-1",
+				},
+			],
+			auditId: "assert-1",
+		};
+		expect(EnvelopeSchema.safeParse(frame).success).toBe(true);
+	});
+
+	it("rejects malformed device_assert frames", () => {
+		const base = {
+			type: "device_assert",
+			familyId: "F",
+			revision: 1,
+			devices: [],
+			revocations: [],
+			auditId: "a",
+		};
+		// Missing the device list entirely.
+		const { devices: _devices, ...noDevices } = base;
+		expect(EnvelopeSchema.safeParse(noDevices).success).toBe(false);
+		// Negative revision.
+		expect(EnvelopeSchema.safeParse({ ...base, revision: -1 }).success).toBe(
+			false,
+		);
+		// A role outside parent|child cannot pass FamilyRoleSchema.
+		expect(
+			EnvelopeSchema.safeParse({
+				...base,
+				devices: [{ deviceId: "d", role: "desktop", pairedAtUnixMs: 1 }],
+			}).success,
+		).toBe(false);
+		// Tombstone initiator is desktop|relay only.
+		expect(
+			EnvelopeSchema.safeParse({
+				...base,
+				revocations: [
+					{
+						deviceId: "d",
+						reason: "x",
+						initiator: "mobile",
+						revokedAtUnixMs: 1,
+						auditId: "a",
+					},
+				],
+			}).success,
+		).toBe(false);
+		// Empty audit id — the correlation key must be present.
+		expect(EnvelopeSchema.safeParse({ ...base, auditId: "" }).success).toBe(
+			false,
+		);
+		// `meta` is optional, not nullable: a literal null fails it, which
+		// is why the Rust frame builder omits the key when absent.
+		expect(
+			EnvelopeSchema.safeParse({
+				...base,
+				devices: [
+					{ deviceId: "d", role: "child", pairedAtUnixMs: 1, meta: null },
+				],
+			}).success,
+		).toBe(false);
+	});
+
+	it("accepts a device_assert_ack carrying relay-side tombstones", () => {
+		const ack = {
+			type: "device_assert_ack",
+			familyId: "F",
+			revision: 6,
+			revocations: [
+				{
+					deviceId: "dev-x",
+					reason: "admin_revoked",
+					initiator: "desktop",
+					revokedAtUnixMs: 2_000,
+					auditId: "a-2",
+				},
+			],
+		};
+		expect(EnvelopeSchema.safeParse(ack).success).toBe(true);
+		// An empty answer is valid too (nothing to adopt).
+		expect(
+			EnvelopeSchema.safeParse({
+				type: "device_assert_ack",
+				familyId: "F",
+				revision: 6,
+				revocations: [],
+			}).success,
+		).toBe(true);
+		expect(
+			EnvelopeSchema.safeParse({
+				type: "device_assert_ack",
+				familyId: "F",
+				revocations: [],
+			}).success,
+		).toBe(false);
+	});
+
+	it("validates device_event: fixed enums, ids, and timestamps", () => {
+		const base = {
+			type: "device_event",
+			familyId: "F",
+			event: "device.connected",
+			outcome: "success",
+			reason: "session_authenticated",
+			initiator: "mobile",
+			auditId: "a-3",
+			tsUnixMs: 1_760_000_000_000,
+		};
+		expect(EnvelopeSchema.safeParse(base).success).toBe(true);
+		// Every vocabulary member parses.
+		for (const event of [
+			"device.connected",
+			"device.disconnected",
+			"device.auth_failed",
+			"device.paired",
+			"device.revoked",
+		]) {
+			expect(EnvelopeSchema.safeParse({ ...base, event }).success).toBe(true);
+		}
+		for (const initiator of ["desktop", "mobile", "relay", "system"]) {
+			expect(EnvelopeSchema.safeParse({ ...base, initiator }).success).toBe(
+				true,
+			);
+		}
+		// deviceId is optional (auth failures have none), reason required.
+		expect(
+			EnvelopeSchema.safeParse({
+				...base,
+				event: "device.auth_failed",
+				deviceId: undefined,
+			}).success,
+		).toBe(true);
+		const { reason: _reason, ...noReason } = base;
+		expect(EnvelopeSchema.safeParse(noReason).success).toBe(false);
+		// Out-of-vocabulary values are refused, not passed through.
+		expect(EnvelopeSchema.safeParse({ ...base, event: "device.exploded" }).success).toBe(
+			false,
+		);
+		expect(EnvelopeSchema.safeParse({ ...base, outcome: "maybe" }).success).toBe(
+			false,
+		);
+		expect(EnvelopeSchema.safeParse({ ...base, initiator: "god" }).success).toBe(
+			false,
+		);
+		expect(EnvelopeSchema.safeParse({ ...base, tsUnixMs: -1 }).success).toBe(
+			false,
+		);
+	});
 });
