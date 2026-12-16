@@ -103,6 +103,9 @@ describe("CoinWallet", () => {
 		lifetimeEarned: 50,
 		lifetimeSpent: 40,
 		lastUpdatedUnixSec: 1_760_000_000,
+		// Minutes one coin buys at the current rate — a required wire
+		// field since the wallet started carrying the live rate.
+		minutesPerCoin: 15,
 	};
 	it("accepts a valid wallet", () => {
 		expect(CoinWalletSchema.safeParse(wallet).success).toBe(true);
