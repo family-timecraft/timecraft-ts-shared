@@ -32,6 +32,44 @@ describe("PushPayload", () => {
 			}).success,
 		).toBe(false);
 	});
+	it("accepts composed copy on every variant and preserves it", () => {
+		const copy = { title: "TimeCraft", body: "hello", tag: "copy-tag" };
+		const payloads = [
+			{ event: "data_version_changed", domain: "coins", version: 3, copy },
+			{
+				event: "active_window_changed",
+				appName: "steam",
+				windowTitle: "Game",
+				tag: "games",
+				copy,
+			},
+			{ event: "limit_warning", tag: "games", remainingMinutes: 5, copy },
+			{ event: "limit_enforced", tag: "games", action: "freeze", copy },
+		];
+		for (const payload of payloads) {
+			const parsed = PushPayloadSchema.safeParse(payload);
+			expect(parsed.success).toBe(true);
+			if (parsed.success) expect(parsed.data.copy).toEqual(copy);
+		}
+	});
+	it("rejects malformed composed copy", () => {
+		expect(
+			PushPayloadSchema.safeParse({
+				event: "limit_enforced",
+				tag: "g",
+				action: "freeze",
+				copy: { title: "T", body: 42, tag: "t" },
+			}).success,
+		).toBe(false);
+		expect(
+			PushPayloadSchema.safeParse({
+				event: "limit_enforced",
+				tag: "g",
+				action: "freeze",
+				copy: { title: "T" },
+			}).success,
+		).toBe(false);
+	});
 });
 
 describe("OfflineBufferedOperation", () => {
